@@ -61,7 +61,7 @@ label{white-space:nowrap}
 <div id="ai" class="no" style="display:none;background:#fff;border-top:3px solid #7a3ad0;padding:10px">
  <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><b style="font-size:16px;color:#5a2ab0;margin-right:6px">✨ 제미나이 AI 도우미</b>
   <button class="aitab on" data-t="m">📝 미션지 만들기</button><button class="aitab" data-t="n">📢 안내문</button><button class="aitab" data-t="r">💬 학부모 답장</button><span id="aimsg" style="font-size:12px;color:#7a3ad0"></span></div>
- <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px;font-size:12px"><b>🔑 내 Gemini 키</b><input id="gk2" type="password" autocomplete="off" placeholder="AIza… 붙여넣기" style="flex:1;min-width:200px;padding:6px;border:1px solid #b9c3d3;border-radius:8px"><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" style="color:#5a2ab0">키 만들기</a><span id="gkst" style="color:#666"></span></div>
+ <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px;font-size:12px"><b>🔑 내 Gemini 키</b><input id="gk2" type="password" autocomplete="off" placeholder="AIza… 또는 AQ… 키를 붙여넣기" style="flex:1;min-width:200px;padding:6px;border:1px solid #b9c3d3;border-radius:8px"><button id="gktest" type="button" style="padding:6px 10px">키 확인</button><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" style="color:#5a2ab0">키 만들기</a><span id="gkst" style="color:#666"></span></div>
  <!-- 미션지 -->
  <div class="aip" id="ai-m">
   <div class="aibox"><b id="mt-title">미션 넣을 주차</b><div id="mwk" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"></div>
@@ -395,7 +395,11 @@ const GK0=[]; /* 예전에는 도장 기본 키가 코드에 들어 있었지만
 const GMODELS=['gemini-4-hydrogen','gemini-4-neon','gemini-3.8-flash'];
 if(!S.G.mv4){S.G.gm='';S.G.okModel='';S.G.okImg='';S.G.mv4=1;save()} /* 옛 모델 이름 기록 한 번 지우기 */
 async function gfetch(url,body,ms){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms||90000);
- try{return await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:c.signal})}
+ try{const u=new URL(url),k=u.searchParams.get('key');u.searchParams.delete('key');
+   const go=h=>fetch(h?u.toString():url,{method:'POST',headers:h?{'Content-Type':'application/json','x-goog-api-key':k}:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:c.signal});
+   if(!k)return await go(0);
+   const r=await go(1);if(r.status!==401&&r.status!==403)return r;
+   return await go(0)}
  catch(e){throw new Error(e.name==='AbortError'?'응답이 너무 오래 걸려서 멈췄어요. 인터넷을 확인하고 다시 눌러주세요':'인터넷 연결 실패: '+e.message)}
  finally{clearTimeout(t)}}
 function gerr(m){m=String(m||'');
@@ -471,7 +475,19 @@ function aiTab(t){document.querySelectorAll('.aitab').forEach(b=>b.classList.tog
  if(t==='n'){const np=$('np');if(np.parentNode!==$('ai-n'))$('ai-n').appendChild(np);np.style.display='flex';nload();if(!$('nout').value)notice()}
  if(t==='m')mload();S.G.aitab=t;save()}
 function gk2sync(){const v=S.G.gk||'';$('gk2').value=v;$('gk').value=v;$('gkst').textContent=v?'저장됨 ✓':'키를 넣어야 AI가 돼요'}
-$('gk2').onchange=()=>{S.G.gk=$('gk2').value.trim();S.G.okKey='';save();gk2sync()};gk2sync();
+const gclean=v=>String(v||'').replace(/[\s"'“”‘’]/g,'');
+$('gk2').oninput=$('gk2').onchange=()=>{S.G.gk=gclean($('gk2').value);S.G.okKey='';save();$('gk').value=S.G.gk;$('gkst').textContent=S.G.gk?'저장됨 ✓ (이 폰/브라우저에만 저장)':'키를 넣어야 AI가 돼요'};gk2sync();
+$('gk').oninput=()=>{S.G.gk=gclean($('gk').value);S.G.okKey='';$('gk2').value=S.G.gk;save()};
+$('gktest').onclick=async()=>{const k=gclean($('gk2').value||S.G.gk),st=$('gkst');
+ if(!k){st.textContent='먼저 키를 붙여넣어 주세요';return}
+ S.G.gk=k;save();st.textContent='확인 중…';let last='';
+ for(const m of [S.G.okModel,...GMODELS].filter(Boolean)){
+  try{const r=await gfetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent?key=${encodeURIComponent(k)}`,{contents:[{parts:[{text:'OK 라고만 답해'}]}]},30000);
+   const j=await r.json().catch(()=>({}));
+   if(r.ok){S.G.okKey=k;S.G.okModel=m;save();st.textContent='✅ 키가 잘 돼요 ('+m+')';return}
+   last=r.status+' '+((j.error&&(j.error.message||j.error.status))||'');
+   if(r.status===404)continue;break}catch(e){last=e.message;break}}
+ st.textContent='❌ 안 돼요 → '+last.slice(0,160)}
 $('aib').onclick=()=>{const a=$('ai'),sh=a.style.display==='none';a.style.display=sh?'block':'none';if(sh){aiTab(S.G.aitab||'m');a.scrollIntoView({behavior:'smooth'})}};
 /* ---------- 미션지 ---------- */
 if(!S.MX)S.MX={};if(!S.MH)S.MH=[];
