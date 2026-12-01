@@ -392,8 +392,8 @@ $('np').addEventListener('change',e=>{if(e.target.id==='nout'){N().out=e.target.
 $('ncp').onclick=async()=>{const t=$('nout').value;try{await navigator.clipboard.writeText(t)}catch(e){$('nout').select();document.execCommand('copy')}$('ncp').textContent='복사됨 ✓';setTimeout(()=>$('ncp').textContent='복사하기',1500)};
 /* 도장 기본 키(사진에서 옮겨 적어 헷갈리는 글자 l·1·I 조합을 차례로 시도) + 모델 자동 전환 */
 const GK0=[]; /* 예전에는 도장 기본 키가 코드에 들어 있었지만 공개 페이지라 노출·차단돼서 뺐어요. 위쪽 🔑 칸에 내 키를 넣어 쓰세요 */
-const GMODELS=['gemini-4-hydrogen','gemini-4-neon','gemini-3.8-flash','gemini-flash-latest','gemini-2.5-flash','gemini-2.5-flash-lite']; /* 앞 모델이 바쁘면(503) 뒤 모델로 자동 전환 */
-if(!S.G.mv4){S.G.gm='';S.G.okModel='';S.G.okImg='';S.G.mv4=1;save()} /* 옛 모델 이름 기록 한 번 지우기 */
+const GMODELS=['gemini-4-hydrogen','gemini-3.8-flash','gemini-4-argon','gemini-4-neon','gemini-3.6-flash','gemini-3.5-flash-lite','gemini-3.1-flash-lite','gemini-3-flash-preview']; /* 앞 모델이 바쁘면(503) 뒤 모델로 자동 전환 */
+if(!S.G.mv5){S.G.gm='';S.G.okModel='';S.G.okImg='';S.G.mv5=1;save()} /* 옛 모델 이름 기록 한 번 지우기 */
 async function gfetch(url,body,ms){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms||90000);
  try{const u=new URL(url),k=u.searchParams.get('key');u.searchParams.delete('key');
    const go=h=>fetch(h?u.toString():url,{method:'POST',headers:h?{'Content-Type':'application/json','x-goog-api-key':k}:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:c.signal});
@@ -458,7 +458,7 @@ async function gemCall(pr,o={}){const um=(S.G.gm||'').trim(),models=[...new Set(
    S.G.okKey=k;S.G.okModel=m;save();return t}
   if(!keyBad)break}
  throw new Error(gerr(last||'NOKEY'))}
-const GIMG=['gemini-nano-banana-2.1','gemini-3.1-flash-image','gemini-2.5-flash-image'];
+const GIMG=['gemini-nano-banana-2.1','gemini-3.1-flash-image','gemini-3.1-flash-lite-image','gemini-3-pro-image'];
 async function gemImage(pr){const keys=[...new Set([S.G.okKey,S.G.gk,...GK0].filter(Boolean))];let last='';
  for(const k of keys){let keyBad=false;
   for(const m of [...new Set([S.G.okImg,...GIMG].filter(Boolean))]){
