@@ -353,7 +353,7 @@ const GR={1:[['새해 복 많이 받으세요!🎍','희망찬 새해 첫 달, �
 12:[['한 해를 마무리하는 12월입니다❄️','올 한 해 정도 태권도와 함께해 주셔서 진심으로 감사드립니다!'],['첫눈 소식과 함께 연말이 다가온 12월입니다⛄','한 해 동안 훌쩍 자란 아이들을 따뜻하게 칭찬해 주세요!']]};
 const GDEF={g1:'미션지는 꼭 그날 해야 하는 것은 아닙니다!\n매일 해주시고 관심을 가져주시면 더욱 좋지만\n바쁘실 땐 해당 달에 아이들의 행동을 돌이켜보셨을 때\n지켜지는 만큼 평가를 해주시면 됩니다🙏',
  g2:'체크마다 도장 칭찬 스티커 1개 지급\n정기 승급심사 총점 100점 중 40점 반영',
- g3:'이번 {월}월도 우리 아이들이 몸도 마음도\n한 뼘 더 성장할 수 있도록 정성과 사랑으로 지도하겠습니다!!',gm:'gemini-4-hydrogen'};
+ g3:'이번 {월}월도 우리 아이들이 몸도 마음도\n한 뼘 더 성장할 수 있도록 정성과 사랑으로 지도하겠습니다!!',gm:''};
 const md=d=>`${d.getMonth()+1}월 ${d.getDate()}일 (${DN[d.getDay()]})`,sd=d=>`${d.getMonth()+1}/${d.getDate()}`;
 const N=()=>S.N[key()]||(S.N[key()]={note:'',w:[],gi:0});
 const mweeks=()=>weeks(Y,Mo).filter(w=>w[0]).map(w=>{const d=w.slice(0,5).filter(Boolean);return[d[0],d[d.length-1]]});
@@ -392,8 +392,8 @@ $('np').addEventListener('change',e=>{if(e.target.id==='nout'){N().out=e.target.
 $('ncp').onclick=async()=>{const t=$('nout').value;try{await navigator.clipboard.writeText(t)}catch(e){$('nout').select();document.execCommand('copy')}$('ncp').textContent='복사됨 ✓';setTimeout(()=>$('ncp').textContent='복사하기',1500)};
 /* 도장 기본 키(사진에서 옮겨 적어 헷갈리는 글자 l·1·I 조합을 차례로 시도) + 모델 자동 전환 */
 const GK0=[]; /* 예전에는 도장 기본 키가 코드에 들어 있었지만 공개 페이지라 노출·차단돼서 뺐어요. 위쪽 🔑 칸에 내 키를 넣어 쓰세요 */
-const GMODELS=['gemini-4-hydrogen','gemini-3.8-flash','gemini-4-argon','gemini-4-neon','gemini-3.6-flash','gemini-3.5-flash-lite','gemini-3.1-flash-lite','gemini-3-flash-preview']; /* 앞 모델이 바쁘면(503) 뒤 모델로 자동 전환 */
-if(!S.G.mv5){S.G.gm='';S.G.okModel='';S.G.okImg='';S.G.mv5=1;save()} /* 옛 모델 이름 기록 한 번 지우기 */
+const GMODELS=['gemini-3.5-flash-lite','gemini-3.1-flash-lite','gemini-3.8-flash','gemini-4-hydrogen','gemini-3.6-flash','gemini-3-flash-preview']; /* 무료 한도가 큰 lite(하루 500회)부터, 한도 걸리면 다음 모델로 */ /* 앞 모델이 바쁘면(503) 뒤 모델로 자동 전환 */
+if(!S.G.mv6){S.G.gm='';S.G.okModel='';S.G.okImg='';S.G.mv6=1;save()} /* 옛 모델 이름 기록 한 번 지우기 */
 async function gfetch(url,body,ms){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms||90000);
  try{const u=new URL(url),k=u.searchParams.get('key');u.searchParams.delete('key');
    const go=h=>fetch(h?u.toString():url,{method:'POST',headers:h?{'Content-Type':'application/json','x-goog-api-key':k}:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:c.signal});
@@ -426,7 +426,7 @@ ${$('nout').value}`;
     const j=await r.json().catch(()=>({}));
     if(!r.ok){last=(j.error&&j.error.message)||String(r.status);
      if(/api key|api_key|key not valid|invalid.*key|unauthenticated|permission/i.test(last)||r.status===401||r.status===403){keyBad=true;break}
-     if(r.status===404||r.status===500||r.status===503||/not found|no longer available|not supported|deprecated|high demand|overload|unavailable/i.test(last))continue;
+     if(r.status===404||r.status===429||r.status===500||r.status===503||/not found|no longer available|not supported|deprecated|high demand|overload|unavailable|quota|exhaust/i.test(last))continue;
      throw new Error(gerr(last))}
     const t=(j.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join('').trim();if(!t)throw new Error('빈 답이 왔어요');
     S.G.okKey=k;S.G.okModel=m;$('nout').value=t;N().out=t;save();$('gmsg').textContent='완료! ('+m+') 일정이 맞는지 한 번 확인해 주세요.';return}
@@ -453,13 +453,22 @@ async function gemCall(pr,o={}){const um=(S.G.gm||'').trim(),models=[...new Set(
    const j=await r.json().catch(()=>({}));
    if(!r.ok){last=(j.error&&j.error.message)||String(r.status);
     if(/api key|api_key|key not valid|invalid.*key|unauthenticated|permission/i.test(last)||r.status===401||r.status===403){keyBad=true;break}
-    if(r.status===404||r.status===500||r.status===503||/not found|no longer available|not supported|deprecated|high demand|overload|unavailable/i.test(last))continue;throw new Error(gerr(last))}
+    if(r.status===404||r.status===429||r.status===500||r.status===503||/not found|no longer available|not supported|deprecated|high demand|overload|unavailable|quota|exhaust/i.test(last))continue;throw new Error(gerr(last))}
    const t=(j.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join('').trim();if(!t)throw new Error('빈 답이 왔어요');
    S.G.okKey=k;S.G.okModel=m;save();return t}
   if(!keyBad)break}
  throw new Error(gerr(last||'NOKEY'))}
 const GIMG=['gemini-nano-banana-2.1','gemini-3.1-flash-image','gemini-3.1-flash-lite-image','gemini-3-pro-image'];
-async function gemImage(pr){const keys=[...new Set([S.G.okKey,S.G.gk,...GK0].filter(Boolean))];let last='';
+/* 그림 모델이 막혀 있으면(무료 한도 0) 글쓰기 모델이 SVG 일러스트를 직접 그려서 대신 넣어줘요 */
+async function gemImage(pr){try{return await gemImagePhoto(pr)}catch(e){
+ if(/키가 안 돼요|NOKEY|키가 없어요/.test(e.message))throw e;
+ const t=await gemCall('다음 설명에 맞는 귀엽고 단순한 일러스트를 SVG 코드로 그려줘. viewBox="0 0 400 400", 밝고 부드러운 색, 글자(텍스트)는 넣지 마. 설명 없이 <svg ...>…</svg> 코드만 출력해.\n\n설명: '+pr,{temp:0.8});
+ const m=t.match(/<svg[\s\S]*<\/svg>/i);if(!m)throw new Error('그림을 못 그렸어요: '+e.message);
+ let v=m[0];if(!/xmlns=/.test(v))v=v.replace(/<svg/i,'<svg xmlns="http://www.w3.org/2000/svg"');
+ v=v.replace(/<svg[^>]*>/i,x=>x+'<rect width="100%" height="100%" fill="#fffdf6"/>');
+ if(!/width=/.test(v.match(/<svg[^>]*>/i)[0]))v=v.replace(/<svg/i,'<svg width="400" height="400"');
+ return shrink('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(v),420)}}
+async function gemImagePhoto(pr){const keys=[...new Set([S.G.okKey,S.G.gk,...GK0].filter(Boolean))];let last='';
  for(const k of keys){let keyBad=false;
   for(const m of [...new Set([S.G.okImg,...GIMG].filter(Boolean))]){
    const r=await gfetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent?key=${encodeURIComponent(k)}`,{contents:[{parts:[{text:pr}]}],generationConfig:{responseModalities:['TEXT','IMAGE']}},150000);
@@ -487,7 +496,8 @@ $('gktest').onclick=async()=>{const k=gclean($('gk2').value||S.G.gk),st=$('gkst'
    const j=await r.json().catch(()=>({}));
    if(r.ok){S.G.okKey=k;S.G.okModel=m;save();st.textContent='✅ 키가 잘 돼요 ('+m+')';return}
    last=r.status+' '+((j.error&&(j.error.message||j.error.status))||'');
-   if(r.status===404||r.status===500||r.status===503)continue;break}catch(e){last=e.message;break}}
+   if(r.status===404||r.status===429||r.status===500||r.status===503)continue;break}catch(e){last=e.message;break}}
+ if(/^429|quota|exceeded/i.test(last)){st.textContent='⚠ 키는 맞는데 모든 모델이 "사용 한도 초과"예요 → 이 키의 프로젝트에 무료 한도가 없거나 결제 설정이 필요해요 ('+last.slice(0,90)+')';return}
  if(/^(500|503)|high demand|overload|unavailable/i.test(last)){st.textContent='⏳ 키는 정상으로 보여요. 구글 서버가 바빠요 → 1~2분 뒤 다시 눌러보세요';return}
  st.textContent='❌ 안 돼요 → '+last.slice(0,160)}
 $('aib').onclick=()=>{const a=$('ai'),sh=a.style.display==='none';a.style.display=sh?'block':'none';if(sh){aiTab(S.G.aitab||'m');a.scrollIntoView({behavior:'smooth'})}};
