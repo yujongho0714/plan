@@ -66,7 +66,7 @@ label{white-space:nowrap}
  <div class="aip" id="ai-m">
   <div class="aibox"><b id="mt-title">미션 넣을 주차</b><div id="mwk" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"></div>
    <textarea id="mhint" style="height:54px;margin-top:6px" placeholder="(선택) 이번 달 주제나 바라는 점 예) 겨울방학 앞두고 생활습관 / 감사 표현 위주로"></textarea>
-   <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><button id="mgen" class="b" style="background:#7a3ad0;border-color:#7a3ad0">✨ AI로 미션 만들기</button><button id="mimg">🎨 AI로 그림도 만들기</button><button id="mpng" class="b">PNG 저장</button><button id="mprt">인쇄/PDF</button><button id="mto">안내문에 미션 넣기</button><button id="mrst">표 글자 원래대로</button></div><div style="font-size:12px;color:#666;margin-top:4px">💡 미리보기 표의 요일·날짜·[ ] 칸을 눌러 직접 고칠 수 있어요. 스페이스로 띄어쓰기, Enter로 줄바꿈 (PNG·인쇄에 그대로 반영돼요)</div>
+   <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><button id="mgen" class="b" style="background:#7a3ad0;border-color:#7a3ad0">✨ AI로 미션 만들기</button><button id="mimg">🎨 AI로 그림도 만들기</button><button id="mpng" class="b">PNG 저장</button><button id="mprt">인쇄/PDF</button><button id="mto">안내문에 미션 넣기</button><button id="mrst">표 글자 원래대로</button></div><div style="font-size:12px;color:#444;margin-top:6px">🎨 무료 그림 예비 서비스(Pollinations) 키 <input id="mpk" placeholder="없어도 돼요 · 있으면 더 안정적" style="width:220px;padding:4px 6px;border:1px solid #b9c3d3;border-radius:6px"> <small style="color:#888">Gemini가 막히면 자동으로 이쪽을 써요</small></div><div style="font-size:12px;color:#666;margin-top:4px">💡 미리보기의 요일·날짜·[ ] 칸을 눌러 직접 고칠 수 있어요. 미션 제목·설명·응원 칸도 눌러서 고칠 수 있어요. 스페이스로 띄어쓰기, Enter로 줄바꿈 (PNG·인쇄에 그대로 반영돼요)</div>
    <div style="font-size:12px;color:#888;margin-top:4px">미션 글은 아래 칸에서 직접 고쳐도 돼요. 그림은 칸 옆 [그림 바꾸기]로 내 사진·그림을 넣을 수도 있어요.</div></div>
   <div id="medit"></div>
   <div style="overflow:hidden;margin-top:8px" id="mow"><div id="mpw" style="transform-origin:0 0;width:794px"></div></div>
@@ -460,7 +460,21 @@ async function gemCall(pr,o={}){const um=(S.G.gm||'').trim(),models=[...new Set(
  throw new Error(gerr(last||'NOKEY'))}
 const GIMG=['gemini-nano-banana-2.1','gemini-3.1-flash-image','gemini-3.1-flash-lite-image','gemini-3-pro-image'];
 /* 그림 모델이 막혀 있으면(무료 한도 0) 글쓰기 모델이 SVG 일러스트를 직접 그려서 대신 넣어줘요 */
+async function pollImage(pr){const pk=(S.PK||'').trim(),sleep=ms=>new Promise(r=>setTimeout(r,ms));let en='';
+ try{const tr=await fetch('https://text.pollinations.ai/'+encodeURIComponent('Translate to one short English image prompt, output only the prompt: '+pr.slice(0,400))+(pk?'?key='+encodeURIComponent(pk):''));if(tr.ok)en=(await tr.text()).trim().slice(0,400)}catch(e){}
+ const base=en||pr.slice(0,400),q=encodeURIComponent('cute warm watercolor children illustration, Korean child in white taekwondo uniform with black belt, no text: '+base),sd=Math.floor(Math.random()*1e6);
+ const url=pk?`https://gen.pollinations.ai/image/${q}?model=flux&width=512&height=640&nologo=true&seed=${sd}&key=${encodeURIComponent(pk)}`:`https://image.pollinations.ai/prompt/${q}?model=flux&width=512&height=640&nologo=true&seed=${sd}`;
+ let last='';
+ for(let t=0;t<3;t++){const c=new AbortController(),to=setTimeout(()=>c.abort(),120000);
+  try{const r=await fetch(url,{signal:c.signal});
+   if(r.status===429||r.status===503){last='잠시 대기 중 ('+r.status+')';clearTimeout(to);await sleep(16000);continue}
+   if(!r.ok){last='Pollinations '+r.status;clearTimeout(to);break}
+   const b=await r.blob();if(!/^image\//.test(b.type)){last='그림이 아닌 응답';clearTimeout(to);break}
+   const d=await new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok(f.result);f.onerror=no;f.readAsDataURL(b)});clearTimeout(to);return shrink(d,420)}
+  catch(e){last=e.message;clearTimeout(to);if(t<2)await sleep(3000)}}
+ throw new Error('무료 그림 서비스 실패: '+last)}
 async function gemImage(pr){try{return await gemImagePhoto(pr)}catch(e){
+ try{return await pollImage(pr)}catch(e2){}
  if(/키가 안 돼요|NOKEY|키가 없어요/.test(e.message))throw e;
  const t=await gemCall('다음 설명에 맞는 귀엽고 단순한 일러스트를 SVG 코드로 그려줘. viewBox="0 0 400 400", 밝고 부드러운 색, 글자(텍스트)는 넣지 마. 설명 없이 <svg ...>…</svg> 코드만 출력해.\n\n설명: '+pr,{temp:0.8});
  const m=t.match(/<svg[\s\S]*<\/svg>/i);if(!m)throw new Error('그림을 못 그렸어요: '+e.message);
@@ -516,7 +530,7 @@ function medit(){const m=MS(),ws=MW();
   <div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap"><input data-mi="${i}" data-f="cat" value="${esc(it.cat||'')}" placeholder="분류 예) 배려/생활" style="width:120px"><input data-mi="${i}" data-f="title" value="${esc(it.title||'')}" placeholder="미션 제목" style="flex:1;min-width:180px"></div>
   <textarea data-mi="${i}" data-f="desc" style="height:48px;margin-top:6px" placeholder="미션 설명 (한두 줄)">${esc(it.desc||'')}</textarea>
   <div style="display:flex;gap:6px;align-items:center;margin-top:4px">${it.img?`<img src="${it.img}" style="height:46px;border-radius:6px">`:''}<label style="font-size:12px">그림 바꾸기 <input type="file" accept="image/*" data-mimg="${i}" style="width:150px"></label>${it.img?`<button data-mrm="${i}">그림 빼기</button>`:''}<button data-mone="${i}">🎨 이 칸 그림만 AI로</button></div></div>`}).join('')||'<div class="aibox">위에서 주차를 골라주세요.</div>'}
-$('medit').addEventListener('input',e=>{const t=e.target,i=t.dataset.mi;if(i==null)return;const m=MS();(m.it[i]=m.it[i]||{})[t.dataset.f]=t.value;save();mrender()});
+$('medit').addEventListener('input',e=>{const t=e.target,i=t.dataset.mi;if(i==null)return;const m=MS();(m.it[i]=m.it[i]||{})[t.dataset.f]=t.value;if(m.ov){delete m.ov['t'+i];delete m.ov['d'+i]}save();mrender()});
 $('medit').addEventListener('change',async e=>{const t=e.target;if(t.dataset.mimg==null||!t.files[0])return;const i=t.dataset.mimg,fr=new FileReader();fr.onload=async()=>{const m=MS();(m.it[i]=m.it[i]||{}).img=await shrink(fr.result,420);save();medit();mrender()};fr.readAsDataURL(t.files[0])});
 $('medit').addEventListener('click',async e=>{const t=e.target;const m=MS();
  if(t.dataset.mrm!=null){delete (m.it[t.dataset.mrm]||{}).img;save();medit();mrender()}
@@ -533,7 +547,7 @@ $('mgen').onclick=async()=>{const m=MS(),ws=MW();if(!m.sel.length)return alert('
 ${m.hint?'- 관장님 요청: '+m.hint:''}
 JSON 배열만 출력: [{"week":주차번호,"cat":"배려/생활","title":"...","desc":"..."}]`;
  try{const t=await gemCall(pr,{json:true});let a=JSON.parse(t.replace(/^```json|```$/g,'').trim());if(!Array.isArray(a))a=a.missions||[];
-  m.sel.forEach((i,n)=>{const x=a.find(o=>+o.week===i+1)||a[n];if(!x)return;const old=m.it[i]||{};m.it[i]={cat:x.cat||'',title:x.title||'',desc:x.desc||'',img:old.img};S.MH.push(x.title)});
+  m.sel.forEach((i,n)=>{const x=a.find(o=>+o.week===i+1)||a[n];if(!x)return;const old=m.it[i]||{};m.it[i]={cat:x.cat||'',title:x.title||'',desc:x.desc||'',img:old.img};if(m.ov){delete m.ov['t'+i];delete m.ov['d'+i]}S.MH.push(x.title)});
   S.MH=S.MH.slice(-60);save();medit();mrender();aimsg('완료! 고칠 곳은 아래 칸에서 바로 고치면 돼요.')}catch(e){aimsg('실패: '+e.message)}finally{b.disabled=false}};
 async function mpaint(list){const m=MS();let ok=0,err='';
  for(const i of list){const it=m.it[i];if(!it||!it.title)continue;aimsg(`${i+1}주차 그림 만드는 중…`);
@@ -546,12 +560,12 @@ function msheet(ed){const m=MS(),ws=MW(),ov=m.ov||{},ea=k=>ed?` data-ok="${k}" c
   return `<div style="position:relative;height:${bh}px;margin:0 22px 14px;display:flex;gap:10px">
    <div style="width:${Math.round(bh*.6)}px;border-radius:10px;overflow:hidden;background:${MBG[n%5]};display:flex;align-items:center;justify-content:center;font-size:${Math.round(bh*.3)}px;flex:none">${it.img?`<img src="${it.img}" style="width:100%;height:100%;object-fit:cover">`:MICO[n%5]}</div>
    <div style="flex:1;display:flex;flex-direction:column;min-width:0">
-    <div style="font-weight:900;font-size:${L>3?17:20}px;line-height:1.25;color:${c}">${MICO[n%5]} ${Mo}월 ${i+1}주차 : [${esc(it.cat||'분류')}] ${esc(it.title||'미션 제목')}</div>
-    <div style="border:1.5px solid #888;border-radius:12px;margin-top:5px;padding:6px 12px;font-size:${L>3?13:15}px;line-height:1.4;color:#333">${esc(it.desc||'미션 설명')}</div>
+    <div${ea('t'+i)} style="font-weight:900;font-size:${L>3?17:20}px;line-height:1.25;color:${c};white-space:pre-wrap;min-height:1.25em">${esc(ov['t'+i]!=null?ov['t'+i]:`${MICO[n%5]} ${Mo}월 ${i+1}주차 : [${it.cat||'분류'}] ${it.title||'미션 제목'}`)}</div>
+    <div style="border:1.5px solid #888;border-radius:12px;margin-top:5px;padding:6px 12px;font-size:${L>3?13:15}px;line-height:1.4;color:#333;white-space:pre-wrap;min-height:1.4em"${ea('d'+i)}>${esc(ov['d'+i]!=null?ov['d'+i]:(it.desc||'미션 설명'))}</div>
     <div style="font-size:11px;color:#444;margin:5px 4px">평소에 잘 지켜진다면 O로 체크해주세요</div>
     <div style="display:flex;border:1.5px solid ${c};border-radius:10px;overflow:hidden;margin-top:auto">${d.map((dt,q)=>`<div style="flex:1;min-width:0;${q?`border-left:1px solid ${c};`:''}"><div${ea('h'+i+'_'+q)} style="background:${c};color:#fff;font-weight:700;font-size:12.5px;line-height:1.3;white-space:pre;text-align:center;padding:4px 0;min-height:1.3em">${esc(ov['h'+i+'_'+q]!=null?ov['h'+i+'_'+q]:DN[dt.getDay()]+'요일'+(d.length>4?'\n':' ')+'('+sd(dt)+')')}</div><div${ea('c'+i+'_'+q)} class="c" style="height:${L>3?30:(d.length>4?34:40)}px;display:flex;align-items:center;justify-content:center;font-size:18px;color:#333;white-space:pre">${esc(ov['c'+i+'_'+q]!=null?ov['c'+i+'_'+q]:'[     ]')}</div></div>`).join('')}</div>
    </div>
-   <div style="width:150px;flex:none;border:1.5px solid ${MBD[n%5]};background:${MBG[n%5]};border-radius:12px;padding:10px;font-size:15px;line-height:1.6;color:#333">✍️ ${i+1}주차<br>부모님의 따뜻한<br>한 줄 응원 :<div style="border-bottom:1.5px solid #3a6ad0;margin-top:${Math.max(18,bh-150)}px"></div></div></div>`}).join('');
+   <div style="width:150px;flex:none;border:1.5px solid ${MBD[n%5]};background:${MBG[n%5]};border-radius:12px;padding:10px;font-size:15px;line-height:1.6;color:#333"><div${ea('p'+i)} style="white-space:pre-wrap;min-height:1.6em">${esc(ov['p'+i]!=null?ov['p'+i]:`✍️ ${i+1}주차\n부모님의 따뜻한\n한 줄 응원 :`)}</div><div style="border-bottom:1.5px solid #3a6ad0;margin-top:${Math.max(18,bh-150)}px"></div></div></div>`}).join('');
  return `<div style="width:794px;height:1123px;position:relative;background:#fff;font-family:'Noto Sans KR','Malgun Gothic',sans-serif;border:10px solid #1a2a6a;border-radius:18px;box-sizing:border-box;overflow:hidden">
   <div style="text-align:center;padding-top:16px;font-size:26px;font-weight:900;color:#111">용인대 정도태권도 2관</div>
   <div style="text-align:center;font-size:30px;font-weight:900;margin-top:4px">🏆 <span style="color:#1a4ad8;font-size:40px">${Mo}월</span> 라이프 스킬 <span style="color:#1a4ad8">정도</span> 인성프로그램 <span style="color:#1a4ad8">미션</span> 🏆</div>
@@ -569,6 +583,7 @@ $('mpng').onclick=()=>{const svg=`<svg xmlns="http://www.w3.org/2000/svg" width=
 $('mpw').addEventListener('input',e=>{const t=e.target.closest&&e.target.closest('[data-ok]');if(!t)return;const m=MS();(m.ov=m.ov||{})[t.dataset.ok]=t.innerText.replace(/\u00a0/g,' ').replace(/\n$/,'');save()});
 $('mpw').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.closest('[data-ok]')){e.preventDefault();document.execCommand('insertLineBreak')}});
 $('mpw').addEventListener('paste',e=>{if(!e.target.closest('[data-ok]'))return;e.preventDefault();document.execCommand('insertText',false,(e.clipboardData.getData('text/plain')||'').replace(/\r?\n/g,' '))});
+$('mpk').value=S.PK||'';$('mpk').onchange=()=>{S.PK=$('mpk').value.trim();save()};
 $('mrst').onclick=()=>{if(!confirm('표 안에서 직접 고친 글자를 모두 원래대로 되돌릴까요?'))return;MS().ov={};save();mrender()};
 $('mprt').onclick=()=>{const w=open('','_blank');if(!w)return alert('팝업이 막혔어요');w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${Mo}월 미션지</title><style>@page{size:A4;margin:0}body{margin:0}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}</style></head><body>${msheet()}</body></html>`);w.document.close();setTimeout(()=>w.print(),500)};
 addEventListener('resize',()=>{if($('ai').style.display!=='none')mrender()});
