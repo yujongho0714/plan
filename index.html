@@ -392,7 +392,7 @@ $('np').addEventListener('change',e=>{if(e.target.id==='nout'){N().out=e.target.
 $('ncp').onclick=async()=>{const t=$('nout').value;try{await navigator.clipboard.writeText(t)}catch(e){$('nout').select();document.execCommand('copy')}$('ncp').textContent='복사됨 ✓';setTimeout(()=>$('ncp').textContent='복사하기',1500)};
 /* 도장 기본 키(사진에서 옮겨 적어 헷갈리는 글자 l·1·I 조합을 차례로 시도) + 모델 자동 전환 */
 const GK0=[]; /* 예전에는 도장 기본 키가 코드에 들어 있었지만 공개 페이지라 노출·차단돼서 뺐어요. 위쪽 🔑 칸에 내 키를 넣어 쓰세요 */
-const GMODELS=['gemini-4-hydrogen','gemini-4-neon','gemini-3.8-flash'];
+const GMODELS=['gemini-4-hydrogen','gemini-4-neon','gemini-3.8-flash','gemini-flash-latest','gemini-2.5-flash','gemini-2.5-flash-lite']; /* 앞 모델이 바쁘면(503) 뒤 모델로 자동 전환 */
 if(!S.G.mv4){S.G.gm='';S.G.okModel='';S.G.okImg='';S.G.mv4=1;save()} /* 옛 모델 이름 기록 한 번 지우기 */
 async function gfetch(url,body,ms){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms||90000);
  try{const u=new URL(url),k=u.searchParams.get('key');u.searchParams.delete('key');
@@ -405,6 +405,7 @@ async function gfetch(url,body,ms){const c=new AbortController(),t=setTimeout(()
 function gerr(m){m=String(m||'');
  if(m==='NOKEY')return'Gemini 키가 없어요. 위쪽 🔑 칸에 내 키를 넣어주세요';
  if(/api key|api_key|key not valid|invalid.*key|unauthenticated|permission|leaked|denied|\b40[13]\b/i.test(m))return'키가 안 돼요(틀렸거나 막힘). 🔑 칸에 새 키를 넣어주세요 ('+m.slice(0,80)+')';
+ if(/high demand|overload|unavailable|\b503\b/i.test(m))return'구글 AI 서버가 지금 많이 바빠요(키는 정상이에요). 1~2분 뒤에 다시 눌러주세요';
  if(/quota|rate|exhaust|billing|free tier|\b429\b/i.test(m))return'사용량 한도 또는 요금 설정 문제예요: '+m.slice(0,120);
  return m}
 $('gai').onclick=async()=>{nsave();if(!$('nout').value)notice();
@@ -425,7 +426,7 @@ ${$('nout').value}`;
     const j=await r.json().catch(()=>({}));
     if(!r.ok){last=(j.error&&j.error.message)||String(r.status);
      if(/api key|api_key|key not valid|invalid.*key|unauthenticated|permission/i.test(last)||r.status===401||r.status===403){keyBad=true;break}
-     if(r.status===404||/not found|no longer available|not supported|deprecated/i.test(last))continue;
+     if(r.status===404||r.status===500||r.status===503||/not found|no longer available|not supported|deprecated|high demand|overload|unavailable/i.test(last))continue;
      throw new Error(gerr(last))}
     const t=(j.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join('').trim();if(!t)throw new Error('빈 답이 왔어요');
     S.G.okKey=k;S.G.okModel=m;$('nout').value=t;N().out=t;save();$('gmsg').textContent='완료! ('+m+') 일정이 맞는지 한 번 확인해 주세요.';return}
@@ -452,7 +453,7 @@ async function gemCall(pr,o={}){const um=(S.G.gm||'').trim(),models=[...new Set(
    const j=await r.json().catch(()=>({}));
    if(!r.ok){last=(j.error&&j.error.message)||String(r.status);
     if(/api key|api_key|key not valid|invalid.*key|unauthenticated|permission/i.test(last)||r.status===401||r.status===403){keyBad=true;break}
-    if(r.status===404||/not found|no longer available|not supported|deprecated/i.test(last))continue;throw new Error(gerr(last))}
+    if(r.status===404||r.status===500||r.status===503||/not found|no longer available|not supported|deprecated|high demand|overload|unavailable/i.test(last))continue;throw new Error(gerr(last))}
    const t=(j.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join('').trim();if(!t)throw new Error('빈 답이 왔어요');
    S.G.okKey=k;S.G.okModel=m;save();return t}
   if(!keyBad)break}
@@ -486,7 +487,8 @@ $('gktest').onclick=async()=>{const k=gclean($('gk2').value||S.G.gk),st=$('gkst'
    const j=await r.json().catch(()=>({}));
    if(r.ok){S.G.okKey=k;S.G.okModel=m;save();st.textContent='✅ 키가 잘 돼요 ('+m+')';return}
    last=r.status+' '+((j.error&&(j.error.message||j.error.status))||'');
-   if(r.status===404)continue;break}catch(e){last=e.message;break}}
+   if(r.status===404||r.status===500||r.status===503)continue;break}catch(e){last=e.message;break}}
+ if(/^(500|503)|high demand|overload|unavailable/i.test(last)){st.textContent='⏳ 키는 정상으로 보여요. 구글 서버가 바빠요 → 1~2분 뒤 다시 눌러보세요';return}
  st.textContent='❌ 안 돼요 → '+last.slice(0,160)}
 $('aib').onclick=()=>{const a=$('ai'),sh=a.style.display==='none';a.style.display=sh?'block':'none';if(sh){aiTab(S.G.aitab||'m');a.scrollIntoView({behavior:'smooth'})}};
 /* ---------- 미션지 ---------- */
