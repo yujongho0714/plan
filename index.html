@@ -47,7 +47,7 @@ label{white-space:nowrap}
 #ai .aitab{border-radius:999px;padding:7px 13px}#ai .aitab.on{background:#7a3ad0;color:#fff;border-color:#7a3ad0;font-weight:700}
 #ai .aibox{border:1px solid #d9cdf3;border-radius:10px;padding:10px;margin-top:8px;background:#fbf9ff}#ai input:not([type]),#ai input[type=text]{font:inherit;padding:7px;border:1px solid #b9c3d3;border-radius:8px}
 #ai textarea{width:100%;box-sizing:border-box}
-</style><style id="ps"></style></head><body>
+#mpw [data-ok]{cursor:text}#mpw [data-ok]:hover{outline:1.5px dashed #ffd84a;outline-offset:-2px}#mpw [data-ok]:focus{outline:2px solid #ffd84a;outline-offset:-2px;background-color:rgba(255,255,255,.18)}#mpw [data-ok].c:hover,#mpw [data-ok].c:focus{outline-color:#3a6ad0}</style><style id="ps"></style></head><body>
 <div class="pn no"><h3>수련계획표 만들기</h3>
 <input type="month" id="mo"><button id="rf" class="r">이 달 다시 채우기</button>
 <label>테마 <select id="th"><option value="auto">자동(계절)</option><option value="spring">봄</option><option value="summer">여름</option><option value="autumn">가을</option><option value="winter">겨울</option><option value="basic">기본(원래)</option></select></label>
@@ -66,7 +66,7 @@ label{white-space:nowrap}
  <div class="aip" id="ai-m">
   <div class="aibox"><b id="mt-title">미션 넣을 주차</b><div id="mwk" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"></div>
    <textarea id="mhint" style="height:54px;margin-top:6px" placeholder="(선택) 이번 달 주제나 바라는 점 예) 겨울방학 앞두고 생활습관 / 감사 표현 위주로"></textarea>
-   <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><button id="mgen" class="b" style="background:#7a3ad0;border-color:#7a3ad0">✨ AI로 미션 만들기</button><button id="mimg">🎨 AI로 그림도 만들기</button><button id="mpng" class="b">PNG 저장</button><button id="mprt">인쇄/PDF</button><button id="mto">안내문에 미션 넣기</button></div>
+   <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><button id="mgen" class="b" style="background:#7a3ad0;border-color:#7a3ad0">✨ AI로 미션 만들기</button><button id="mimg">🎨 AI로 그림도 만들기</button><button id="mpng" class="b">PNG 저장</button><button id="mprt">인쇄/PDF</button><button id="mto">안내문에 미션 넣기</button><button id="mrst">표 글자 원래대로</button></div><div style="font-size:12px;color:#666;margin-top:4px">💡 미리보기 표의 요일·날짜·[ ] 칸을 눌러 직접 고칠 수 있어요. 스페이스로 띄어쓰기, Enter로 줄바꿈 (PNG·인쇄에 그대로 반영돼요)</div>
    <div style="font-size:12px;color:#888;margin-top:4px">미션 글은 아래 칸에서 직접 고쳐도 돼요. 그림은 칸 옆 [그림 바꾸기]로 내 사진·그림을 넣을 수도 있어요.</div></div>
   <div id="medit"></div>
   <div style="overflow:hidden;margin-top:8px" id="mow"><div id="mpw" style="transform-origin:0 0;width:794px"></div></div>
@@ -541,7 +541,7 @@ async function mpaint(list){const m=MS();let ok=0,err='';
  aimsg(ok?`그림 ${ok}개 완료!`:'그림 실패: '+err+' (그림 바꾸기로 직접 넣을 수 있어요)')}
 $('mimg').onclick=async()=>{const b=$('mimg');b.disabled=true;await mpaint(MS().sel);b.disabled=false};
 $('mto').onclick=()=>{const m=MS(),n=N(),cnt=mweeks().length;n.w=n.w||[];for(let i=0;i<cnt;i++){const it=m.it[i];if(m.sel.includes(i)&&it&&it.title)n.w[i]=(it.cat?`[${it.cat}] `:'')+it.title}save();aiTab('n');notice();aimsg('안내문에 미션을 넣었어요')};
-function msheet(){const m=MS(),ws=MW(),L=m.sel.length||1,top=290,bot=168,bh=Math.floor((1123-top-bot)/L)-14;
+function msheet(ed){const m=MS(),ws=MW(),ov=m.ov||{},ea=k=>ed?` data-ok="${k}" contenteditable="true" spellcheck="false"`:'',L=m.sel.length||1,top=290,bot=168,bh=Math.floor((1123-top-bot)/L)-14;
  const blk=m.sel.map((i,n)=>{const it=m.it[i]||{},c=MCOL[n%5],d=ws[i];
   return `<div style="position:relative;height:${bh}px;margin:0 22px 14px;display:flex;gap:10px">
    <div style="width:${Math.round(bh*.6)}px;border-radius:10px;overflow:hidden;background:${MBG[n%5]};display:flex;align-items:center;justify-content:center;font-size:${Math.round(bh*.3)}px;flex:none">${it.img?`<img src="${it.img}" style="width:100%;height:100%;object-fit:cover">`:MICO[n%5]}</div>
@@ -549,7 +549,7 @@ function msheet(){const m=MS(),ws=MW(),L=m.sel.length||1,top=290,bot=168,bh=Math
     <div style="font-weight:900;font-size:${L>3?17:20}px;line-height:1.25;color:${c}">${MICO[n%5]} ${Mo}월 ${i+1}주차 : [${esc(it.cat||'분류')}] ${esc(it.title||'미션 제목')}</div>
     <div style="border:1.5px solid #888;border-radius:12px;margin-top:5px;padding:6px 12px;font-size:${L>3?13:15}px;line-height:1.4;color:#333">${esc(it.desc||'미션 설명')}</div>
     <div style="font-size:11px;color:#444;margin:5px 4px">평소에 잘 지켜진다면 O로 체크해주세요</div>
-    <div style="display:flex;border:1.5px solid ${c};border-radius:10px;overflow:hidden;margin-top:auto">${d.map((dt,q)=>`<div style="flex:1;min-width:0;${q?`border-left:1px solid ${c};`:''}"><div style="background:${c};color:#fff;font-weight:700;font-size:12.5px;white-space:nowrap;text-align:center;padding:5px 0">${DN[dt.getDay()]}요일 (${sd(dt)})</div><div style="height:${L>3?30:40}px;display:flex;align-items:center;justify-content:center;font-size:18px;color:#333">[ &nbsp; &nbsp; ]</div></div>`).join('')}</div>
+    <div style="display:flex;border:1.5px solid ${c};border-radius:10px;overflow:hidden;margin-top:auto">${d.map((dt,q)=>`<div style="flex:1;min-width:0;${q?`border-left:1px solid ${c};`:''}"><div${ea('h'+i+'_'+q)} style="background:${c};color:#fff;font-weight:700;font-size:12.5px;line-height:1.3;white-space:pre;text-align:center;padding:4px 0;min-height:1.3em">${esc(ov['h'+i+'_'+q]!=null?ov['h'+i+'_'+q]:DN[dt.getDay()]+'요일'+(d.length>4?'\n':' ')+'('+sd(dt)+')')}</div><div${ea('c'+i+'_'+q)} class="c" style="height:${L>3?30:(d.length>4?34:40)}px;display:flex;align-items:center;justify-content:center;font-size:18px;color:#333;white-space:pre">${esc(ov['c'+i+'_'+q]!=null?ov['c'+i+'_'+q]:'[     ]')}</div></div>`).join('')}</div>
    </div>
    <div style="width:150px;flex:none;border:1.5px solid ${MBD[n%5]};background:${MBG[n%5]};border-radius:12px;padding:10px;font-size:15px;line-height:1.6;color:#333">✍️ ${i+1}주차<br>부모님의 따뜻한<br>한 줄 응원 :<div style="border-bottom:1.5px solid #3a6ad0;margin-top:${Math.max(18,bh-150)}px"></div></div></div>`}).join('');
  return `<div style="width:794px;height:1123px;position:relative;background:#fff;font-family:'Noto Sans KR','Malgun Gothic',sans-serif;border:10px solid #1a2a6a;border-radius:18px;box-sizing:border-box;overflow:hidden">
@@ -562,10 +562,14 @@ function msheet(){const m=MS(),ws=MW(),L=m.sel.length||1,top=290,bot=168,bh=Math
    <div style="font-size:54px">🏆</div><div style="flex:1"><div style="font-size:21px;font-weight:900;color:#222">꼭 읽어주세요! 인성프로그램 안내</div><div style="font-size:14px;color:#333;line-height:1.6;margin-top:4px">이 미션은 아이의 일상 속 작은 습관을 함께 응원하기 위한 활동입니다.<br>잘했는지 평가하기보다 자연스럽게 실천한 순간을 따뜻하게 칭찬해 주세요.</div></div>
    <div style="width:96px;height:96px;border-radius:50%;background:#ffef8a;border:3px dashed #e03a2a;color:#e03a2a;font-weight:900;font-size:19px;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.2">스티커<br>지급!</div></div>
   <div style="position:absolute;left:0;right:0;bottom:0;height:44px;background:#1a2a6a;color:#fff;font-size:16px;font-weight:700;display:flex;align-items:center;justify-content:center">가정에서 가장 잘 보이는 곳에 붙여두시고 매일 아이와 편안하게 이야기 나눠 주세요!</div></div>`}
-function mrender(){const w=$('mow').clientWidth||794,k=Math.min(1,w/794);$('mpw').style.transform=`scale(${k})`;$('mow').style.height=Math.ceil(1123*k)+'px';$('mpw').innerHTML=msheet()}
+function mrender(){const w=$('mow').clientWidth||794,k=Math.min(1,w/794);$('mpw').style.transform=`scale(${k})`;$('mow').style.height=Math.ceil(1123*k)+'px';$('mpw').innerHTML=msheet(true)}
 $('mpng').onclick=()=>{const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="1588" height="2246" viewBox="0 0 794 1123"><foreignObject width="794" height="1123"><div xmlns="http://www.w3.org/1999/xhtml">${msheet()}</div></foreignObject></svg>`;
  const i=new Image();i.onload=()=>setTimeout(()=>{const c=document.createElement('canvas');c.width=1588;c.height=2246;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,1588,2246);x.drawImage(i,0,0,1588,2246);c.toBlob(bl=>{const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=`mission_${key()}.png`;a.click()})},300);
  i.onerror=()=>alert('PNG 저장에 실패했어요. 인쇄/PDF를 써주세요.');i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)};
+$('mpw').addEventListener('input',e=>{const t=e.target.closest&&e.target.closest('[data-ok]');if(!t)return;const m=MS();(m.ov=m.ov||{})[t.dataset.ok]=t.innerText.replace(/\u00a0/g,' ').replace(/\n$/,'');save()});
+$('mpw').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.closest('[data-ok]')){e.preventDefault();document.execCommand('insertLineBreak')}});
+$('mpw').addEventListener('paste',e=>{if(!e.target.closest('[data-ok]'))return;e.preventDefault();document.execCommand('insertText',false,(e.clipboardData.getData('text/plain')||'').replace(/\r?\n/g,' '))});
+$('mrst').onclick=()=>{if(!confirm('표 안에서 직접 고친 글자를 모두 원래대로 되돌릴까요?'))return;MS().ov={};save();mrender()};
 $('mprt').onclick=()=>{const w=open('','_blank');if(!w)return alert('팝업이 막혔어요');w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${Mo}월 미션지</title><style>@page{size:A4;margin:0}body{margin:0}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}</style></head><body>${msheet()}</body></html>`);w.document.close();setTimeout(()=>w.print(),500)};
 addEventListener('resize',()=>{if($('ai').style.display!=='none')mrender()});
 /* ---------- 학부모 답장 ---------- */
