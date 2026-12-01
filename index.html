@@ -526,7 +526,7 @@ function mload(){const m=MS(),ws=MW();$('mt-title').textContent=`${Mo}월 미션
 $('mwk').onchange=e=>{const i=+e.target.dataset.mw,m=MS();if(e.target.checked){if(!m.sel.includes(i))m.sel.push(i)}else m.sel=m.sel.filter(x=>x!==i);m.sel.sort((a,b)=>a-b);save();mload()};
 $('mhint').onchange=()=>{MS().hint=$('mhint').value;save()};
 function medit(){const m=MS(),ws=MW();
- $('medit').innerHTML=m.sel.map((i,n)=>{const it=m.it[i]||{};return `<div class="aibox" style="border-left:5px solid ${MCOL[n%5]}"><b style="color:${MCOL[n%5]}">${MICO[n%5]} ${Mo}월 ${i+1}주차</b>
+ $('medit').innerHTML=m.sel.map((i,n)=>{const it=m.it[i]||{};return `<div class="aibox" style="border-left:5px solid ${MCOL[n%5]}"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><b style="color:${MCOL[n%5]}">${MICO[n%5]} ${Mo}월 ${i+1}주차</b><span style="font-size:12px;color:#555">↔ 위치 바꾸기 ${m.sel.map(j=>`<button data-msw="${i}_${j}" ${j===i?'disabled':''} style="padding:3px 9px;font-size:12px;margin-left:3px;${j===i?'background:#7a3ad0;color:#fff;border-color:#7a3ad0;':''}">${j+1}주차</button>`).join('')}</span></div>
   <div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap"><input data-mi="${i}" data-f="cat" value="${esc(it.cat||'')}" placeholder="분류 예) 배려/생활" style="width:120px"><input data-mi="${i}" data-f="title" value="${esc(it.title||'')}" placeholder="미션 제목" style="flex:1;min-width:180px"></div>
   <textarea data-mi="${i}" data-f="desc" style="height:48px;margin-top:6px" placeholder="미션 설명 (한두 줄)">${esc(it.desc||'')}</textarea>
   <div style="display:flex;gap:6px;align-items:center;margin-top:4px">${it.img?`<img src="${it.img}" style="height:46px;border-radius:6px">`:''}<label style="font-size:12px">그림 바꾸기 <input type="file" accept="image/*" data-mimg="${i}" style="width:150px"></label>${it.img?`<button data-mrm="${i}">그림 빼기</button>`:''}<button data-mone="${i}">🎨 이 칸 그림만 AI로</button><button data-mcp="${i}">📋 그림 요청문 복사</button></div></div>`}).join('')||'<div class="aibox">위에서 주차를 골라주세요.</div>'}
@@ -534,6 +534,9 @@ $('medit').addEventListener('input',e=>{const t=e.target,i=t.dataset.mi;if(i==nu
 $('medit').addEventListener('change',async e=>{const t=e.target;if(t.dataset.mimg==null||!t.files[0])return;const i=t.dataset.mimg,fr=new FileReader();fr.onload=async()=>{const m=MS();(m.it[i]=m.it[i]||{}).img=await shrink(fr.result,420);save();medit();mrender()};fr.readAsDataURL(t.files[0])});
 $('medit').addEventListener('click',async e=>{const t=e.target;const m=MS();
  if(t.dataset.mrm!=null){delete (m.it[t.dataset.mrm]||{}).img;save();medit();mrender()}
+ if(t.dataset.msw!=null){const [a,b]=t.dataset.msw.split('_').map(Number);if(a!==b){const x=m.it[a],y=m.it[b];if(y)m.it[a]=y;else delete m.it[a];if(x)m.it[b]=x;else delete m.it[b];
+  if(m.ov){for(const f of ['t','d']){const u=m.ov[f+a],v=m.ov[f+b];if(v!=null)m.ov[f+a]=v;else delete m.ov[f+a];if(u!=null)m.ov[f+b]=u;else delete m.ov[f+b]}}
+  save();medit();mrender()}return}
  if(t.dataset.mcp!=null){const tx=mprompt(m.it[t.dataset.mcp]||{});try{await navigator.clipboard.writeText(tx)}catch(e){prompt('복사해서 쓰세요',tx)}t.textContent='복사됨 ✓';setTimeout(()=>t.textContent='📋 그림 요청문 복사',1500)}
  if(t.dataset.mone!=null){t.disabled=true;await mpaint([+t.dataset.mone]);t.disabled=false}});
 $('mgen').onclick=async()=>{const m=MS(),ws=MW();if(!m.sel.length)return alert('주차를 골라주세요');const b=$('mgen');b.disabled=true;aimsg('AI가 미션을 만드는 중…');
