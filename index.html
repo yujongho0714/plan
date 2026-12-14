@@ -66,7 +66,7 @@ label{white-space:nowrap}
  <div class="aip" id="ai-m">
   <div class="aibox"><b id="mt-title">미션 넣을 주차</b><div id="mwk" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"></div>
    <textarea id="mhint" style="height:54px;margin-top:6px" placeholder="(선택) 이번 달 주제나 바라는 점 예) 겨울방학 앞두고 생활습관 / 감사 표현 위주로"></textarea>
-   <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><button id="mgen" class="b" style="background:#7a3ad0;border-color:#7a3ad0">✨ AI로 미션 만들기</button><button id="mimg">🎨 AI로 그림도 만들기</button><button id="mjpg" class="b">📷 사진 저장 (밴드용 JPG)</button><button id="mpng">PNG 저장</button><button id="mprt">인쇄/PDF</button><button id="mto">안내문에 미션 넣기</button><button id="mrst">표 글자 원래대로</button></div><div style="font-size:12px;color:#444;margin-top:6px">🎨 무료 그림 예비 서비스(Pollinations) 키 <input id="mpk" placeholder="없어도 돼요 · 있으면 더 안정적" style="width:220px;padding:4px 6px;border:1px solid #b9c3d3;border-radius:6px"> <small style="color:#888">키를 넣었을 때만, Gemini가 막히면 이쪽을 써요</small></div><div style="font-size:12px;color:#666;margin-top:4px">💡 미리보기의 요일·날짜·[ ] 칸을 눌러 직접 고칠 수 있어요. 미션 제목·설명·응원 칸도 눌러서 고칠 수 있어요. 스페이스로 띄어쓰기, Enter로 줄바꿈 (PNG·인쇄에 그대로 반영돼요)</div>
+   <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><button id="mgen" class="b" style="background:#7a3ad0;border-color:#7a3ad0">✨ AI로 미션 만들기</button><button id="myear" class="b">연간 계획으로 채우기</button><button id="myrv">연간 계획 보기</button><button id="mimg">🎨 AI로 그림도 만들기</button><button id="mjpg" class="b">📷 사진 저장 (밴드용 JPG)</button><button id="mpng">PNG 저장</button><button id="mprt">인쇄/PDF</button><button id="mto">안내문에 미션 넣기</button><button id="mrst">표 글자 원래대로</button></div><div style="font-size:12px;color:#444;margin-top:6px">🎨 무료 그림 예비 서비스(Pollinations) 키 <input id="mpk" placeholder="없어도 돼요 · 있으면 더 안정적" style="width:220px;padding:4px 6px;border:1px solid #b9c3d3;border-radius:6px"> <small style="color:#888">키를 넣었을 때만, Gemini가 막히면 이쪽을 써요</small></div><div style="font-size:12px;color:#666;margin-top:4px">💡 미리보기의 요일·날짜·[ ] 칸을 눌러 직접 고칠 수 있어요. 미션 제목·설명·응원 칸도 눌러서 고칠 수 있어요. 스페이스로 띄어쓰기, Enter로 줄바꿈 (PNG·인쇄에 그대로 반영돼요)</div>
    <div style="font-size:12px;color:#888;margin-top:4px">미션 글은 아래 칸에서 직접 고쳐도 돼요. 그림은 칸 옆 [그림 바꾸기]로 내 사진·그림을 넣을 수도 있어요.</div></div>
   <div id="medit"></div>
   <div style="overflow:hidden;margin-top:8px" id="mow"><div id="mpw" style="transform-origin:0 0;width:794px"></div></div>
@@ -548,6 +548,7 @@ $('mgen').onclick=async()=>{const m=MS(),ws=MW();if(!m.sel.length)return alert('
 - 설명은 부모님이 읽고 바로 이해하는 구체적인 행동 한두 문장 25~45자 (예: 식탁이나 세면대처럼 가족과 함께 쓰는 공간을 사용한 뒤 깔끔하게 정리하기).
 - ${Mo}월 계절·학교 일정(방학, 명절 등)에 어울리게. 매일 집에서 확인 가능한 작은 습관.
 - 최근 쓴 미션과 겹치지 않게: ${S.MH.slice(-24).join(' / ')||'없음'}
+${LIFE_YEAR[Mo]?`- 이달의 라이프 스킬은 "${LIFE_YEAR[Mo].ko}(${LIFE_YEAR[Mo].en})": ${LIFE_YEAR[Mo].say}. 시기는 ${LIFE_YEAR[Mo].when}. 모든 주차 미션이 이 덕목을 집에서 보여 주는 행동이어야 해.\n- 숙제처럼 느껴지면 안 돼: 적기·표시하기·몇 분 하기·계획 세우기 같은 과제는 금지. 그 계절과 시기에 집에서 저절로 생기는 순간(명절, 방학, 날씨, 학교 행사 등)에 할 수 있는 자연스러운 행동으로.`:''}
 ${m.hint?'- 관장님 요청: '+m.hint:''}
 JSON 배열만 출력: [{"week":주차번호,"cat":"배려/생활","title":"...","desc":"..."}]`;
  try{const t=await gemCall(pr,{json:true});let a=JSON.parse(t.replace(/^```json|```$/g,'').trim());if(!Array.isArray(a))a=a.missions||[];
@@ -570,11 +571,12 @@ function msheet(ed){const m=MS(),ws=MW(),ov=m.ov||{},fixT=(x,i,n)=>String(x).rep
     <div style="font-size:11px;color:#444;margin:5px 4px">평소에 잘 지켜진다면 O로 체크해주세요</div>
     <div style="display:flex;border:1.5px solid ${c};border-radius:10px;overflow:hidden;margin-top:auto">${d.map((dt,q)=>`<div style="flex:1;min-width:0;${q?`border-left:1px solid ${c};`:''}"><div${ea('h'+i+'_'+q)} style="background:${c};color:#fff;font-weight:700;font-size:12.5px;line-height:1.3;white-space:pre;text-align:center;padding:4px 0;min-height:1.3em">${esc(ov['h'+i+'_'+q]!=null?ov['h'+i+'_'+q]:DN[dt.getDay()]+'요일'+(d.length>4?'\n':' ')+'('+sd(dt)+')')}</div><div${ea('c'+i+'_'+q)} class="c" style="height:${L>3?30:(d.length>4?34:40)}px;display:flex;align-items:center;justify-content:center;font-size:18px;color:#333;white-space:pre">${esc(ov['c'+i+'_'+q]!=null?ov['c'+i+'_'+q]:'[     ]')}</div></div>`).join('')}</div>
    </div>
-   <div style="width:150px;flex:none;border:1.5px solid ${MBD[n%5]};background:${MBG[n%5]};border-radius:12px;padding:10px;font-size:15px;line-height:1.6;color:#333"><div${ea('p'+i)} style="white-space:pre-wrap;min-height:1.6em">${esc(ov['p'+i]!=null?fixP(ov['p'+i],i):`✍️ ${i+1}주차\n부모님의 따뜻한\n한 줄 응원 :`)}</div><div style="border-bottom:1.5px solid #3a6ad0;margin-top:${Math.max(18,bh-150)}px"></div></div></div>`}).join('');
+   <div style="width:150px;flex:none;border:1.5px solid ${MBD[n%5]};background:${MBG[n%5]};border-radius:12px;padding:10px;font-size:15px;line-height:1.6;color:#333">${bh<140?`<div${ea('p'+i)} style="white-space:pre-wrap;min-height:1.4em;font-size:13px;line-height:1.4">${esc(ov['p'+i]!=null?fixP(ov['p'+i],i):`✍️ ${i+1}주차 칭찬 한마디 /\n아이에게 바라는 점 :`)}</div><div style="border-bottom:1.5px solid #3a6ad0;margin-top:${Math.max(14,bh-84)}px"></div>`
+    :(()=>{const fs=L>3?13:15,lh=L>3?1.4:1.5,lab=fs*lh*3,gap=Math.max(12,Math.floor((bh-22-lab)/2)-2);return `<div${ea('p'+i)} style="white-space:pre-wrap;min-height:${lh}em;font-size:${fs}px;line-height:${lh}">${esc(ov['p'+i]!=null?fixP(ov['p'+i],i):`✍️ ${i+1}주차\n칭찬 한마디 :`)}</div><div style="border-bottom:1.5px solid #3a6ad0;margin-top:${gap}px"></div><div${ea('q'+i)} style="white-space:pre-wrap;min-height:${lh}em;font-size:${fs}px;line-height:${lh};margin-top:4px">${esc(ov['q'+i]!=null?ov['q'+i]:'아이에게 바라는 점 :')}</div><div style="border-bottom:1.5px solid #3a6ad0;margin-top:${gap}px"></div>`})()}</div></div>`}).join('');
  return `<div style="width:794px;height:1123px;position:relative;background:#fff;font-family:'Noto Sans KR','Malgun Gothic',sans-serif;border:10px solid #1a2a6a;border-radius:18px;box-sizing:border-box;overflow:hidden">
   <div style="text-align:center;padding-top:16px;font-size:26px;font-weight:900;color:#111">용인대 정도태권도 2관</div>
   <div style="text-align:center;font-size:30px;font-weight:900;margin-top:4px">🏆 <span style="color:#1a4ad8;font-size:40px">${Mo}월</span> 라이프 스킬 <span style="color:#1a4ad8">정도</span> 인성프로그램 <span style="color:#1a4ad8">미션</span> 🏆</div>
-  <div style="margin:10px auto 0;width:520px;border:1.5px solid #3a6ad0;border-radius:24px;text-align:center;padding:7px;font-size:14px;color:#1a3a8a">도장에서의 교육이 가정에서도 이어질 수 있도록 함께 해주세요!</div>
+  <div${ea('th')} style="margin:10px auto 0;width:${m.theme?690:520}px;border:1.5px solid #3a6ad0;border-radius:24px;text-align:center;padding:7px;font-size:14px;color:#1a3a8a;white-space:pre-wrap">${esc(ov.th!=null?ov.th:(m.theme?`이달의 라이프 스킬 「${m.theme}」 · 도장에서 배운 것을 가정에서도 함께 해주세요!`:'도장에서의 교육이 가정에서도 이어질 수 있도록 함께 해주세요!'))}</div>
   <div style="margin:10px auto 18px;width:340px;border:1.5px solid #3a6ad0;border-radius:24px;padding:8px 18px;font-size:16px;font-weight:700;color:#1a3a8a">이름 : <span style="display:inline-block;width:220px;border-bottom:1.5px solid #333"></span></div>
   ${blk}
   <div style="position:absolute;left:22px;right:22px;bottom:52px;height:120px;border:1.5px solid #f0b040;border-radius:14px;background:#fffaf0;display:flex;align-items:center;gap:14px;padding:0 20px;box-sizing:border-box">
@@ -590,6 +592,76 @@ function mshot(fmt){const b=$(fmt==='png'?'mpng':'mjpg'),t0=b.textContent;b.disa
  i.onload=()=>setTimeout(()=>{try{const c=document.createElement('canvas');c.width=1588;c.height=2246;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,1588,2246);g.drawImage(i,0,0,1588,2246);
   c.toBlob(bl=>{fin();if(!bl)return alert('사진 저장에 실패했어요. 인쇄/PDF를 써주세요.');const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=`${Mo}월_미션지.${fmt==='png'?'png':'jpg'}`;document.body.appendChild(a);a.click();setTimeout(()=>{a.remove();URL.revokeObjectURL(a.href)},3000)},fmt==='png'?'image/png':'image/jpeg',.92)}catch(e){fin();alert('사진 저장에 실패했어요. 인쇄/PDF를 써주세요.')}},300);
  i.onerror=()=>{fin();alert('사진 저장에 실패했어요. 인쇄/PDF를 써주세요.')};i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)}
+/* ---------- 12/14 연간 라이프 스킬 계획 (달마다 덕목 하나 · 주차별 가정 미션 4개) ----------
+   해외 무도 도장에서 쓰는 방식: 한 달에 한 가지 덕목을 정해 도장에서 이야기하고, 집에서 작은 행동으로 실천해요.
+   미션은 숙제가 아니라, 그 계절 · 그 시기에 집에서 자연스럽게 생기는 순간을 칭찬하는 것이에요 */
+const LIFE_YEAR={
+1:{ko:'목표',en:'Goal Setting',when:'새해·겨울방학',say:'해 보고 싶은 일을 스스로 정하고 한 걸음씩 해 보는 힘',w:[
+ ['목표/새해','새해에 해 보고 싶은 것 말하기','밥 먹으며 올해 해 보고 싶은 일을 하나씩 돌아가며 이야기해 보기'],
+ ['목표/방학','방학에도 아침에 스스로 일어나기','깨우기 전에 일어난 날은 크게 칭찬해 주세요. 매일이 아니어도 괜찮아요'],
+ ['목표/생활','추운 날 겉옷과 장갑 스스로 챙기기','나가기 전에 오늘 날씨를 보고 필요한 옷을 스스로 골라 입기'],
+ ['목표/습관','무엇을 할지 먼저 말하고 시작하기','"이거 하고 놀게요"처럼 할 일을 먼저 말하고 해 보기']]},
+2:{ko:'예의',en:'Respect',when:'설 명절·학년 마무리',say:'나와 다른 사람을 소중히 여기는 마음을 말과 행동으로 보여 주는 힘',w:[
+ ['예의/명절','설날 어른께 바르게 세배하기','세배하고 덕담을 끝까지 들은 뒤 "감사합니다" 인사드리기'],
+ ['예의/인사','친척 어른께 먼저 인사하기','명절에 만난 어른께 쑥스러워도 먼저 다가가 인사하기'],
+ ['예의/식사','어른이 먼저 드신 뒤 먹기 시작하기','어른이 수저를 드신 다음 "잘 먹겠습니다" 말하고 먹기'],
+ ['예의/감사','한 해 가르쳐 주신 선생님께 인사하기','학년을 마치며 담임 선생님께 "감사했습니다" 인사드리기']]},
+3:{ko:'용기',en:'Courage',when:'새 학기·새 친구',say:'떨리고 낯설어도 먼저 다가가고 말해 보는 힘',w:[
+ ['용기/친구','새 친구에게 먼저 인사하기','새 반에서 만난 친구에게 먼저 "안녕" 하고 이름 물어보기'],
+ ['용기/질문','모르는 것은 선생님께 물어보기','새 교실에서 모르는 것이 있을 때 참지 않고 물어보기'],
+ ['용기/마음','속상한 일도 숨기지 않고 말하기','학교에서 속상했던 일이 있으면 혼자 참지 않고 집에서 이야기하기'],
+ ['용기/표현','싫을 때 "싫어" 또렷하게 말하기','친구가 불편하게 할 때 웃어넘기지 않고 분명하게 말하기']]},
+4:{ko:'집중',en:'Focus',when:'봄·등하굣길',say:'눈과 귀와 마음을 지금 하는 일 한 가지에 모으는 힘',w:[
+ ['집중/듣기','부르면 "네" 하고 바라보기','이름을 부르면 하던 것을 잠깐 멈추고 대답하며 바라보기'],
+ ['집중/식사','밥 먹을 때는 화면 없이 먹기','식사 시간에는 영상 없이 가족 얼굴을 보며 이야기하며 먹기'],
+ ['집중/안전','길 건널 때 멈추고 좌우 살피기','봄나들이나 등하굣길 횡단보도 앞에서 멈추고 살핀 뒤 건너기'],
+ ['집중/대화','이야기 끝까지 듣고 대답하기','말이 끝나기 전에 끼어들지 않고 다 듣고 나서 말하기']]},
+5:{ko:'감사',en:'Gratitude',when:'가정의 달',say:'당연하게 여기던 것을 고맙게 느끼고 말로 전하는 힘',w:[
+ ['감사/표현','고마울 때 바로 "감사합니다" 말하기','밥을 차려 주실 때, 데려다주실 때 고마운 마음을 말로 전하기'],
+ ['감사/효도','부모님 꼭 안아 드리기','어버이날 즈음 "사랑해요" 말하며 부모님을 꼭 안아 드리기'],
+ ['감사/스승','선생님께 감사 인사 드리기','스승의 날 즈음 학교와 도장 선생님께 "감사합니다" 인사하기'],
+ ['감사/하루','자기 전에 오늘 좋았던 일 말하기','잠자리에서 오늘 좋았던 일 한 가지를 편하게 이야기 나누기']]},
+6:{ko:'절제',en:'Self-Control',when:'더위·장마',say:'하고 싶은 대로 하기 전에 잠깐 멈추고 생각하는 힘',w:[
+ ['절제/감정','화날 때 숨 크게 쉬고 말하기','덥고 짜증 날 때 소리 지르기 전에 숨을 크게 쉬고 말로 하기'],
+ ['절제/간식','찬 간식은 정한 만큼만 먹기','더운 날 아이스크림과 음료수를 정한 만큼만 먹고 더 조르지 않기'],
+ ['절제/생활','비 오는 날 집 안에서 걸어 다니기','장마철 집 안에서 뛰지 않고 이웃을 생각하며 지내기'],
+ ['절제/기다림','내 차례가 올 때까지 기다리기','놀이터·물놀이장·계산대에서 끼어들지 않고 차례 기다리기']]},
+7:{ko:'책임',en:'Responsibility',when:'여름방학',say:'내가 쓴 것과 내 물건을 스스로 챙기는 힘',w:[
+ ['책임/정리','젖은 옷과 수건 빨래통에 넣기','물놀이나 샤워 뒤에 젖은 옷과 수건을 스스로 빨래통에 넣기'],
+ ['책임/준비','도복과 물통 스스로 챙기기','도장 가기 전에 도복·띠·물통을 직접 챙기고 다녀와서 제자리에 두기'],
+ ['책임/식사','먹은 그릇 싱크대에 가져다 놓기','방학 동안 밥과 간식을 먹은 뒤 내 그릇은 내가 옮기기'],
+ ['책임/절약','방에서 나올 때 불과 선풍기 끄기','방을 나올 때 불·선풍기·에어컨을 끄고 나오기']]},
+8:{ko:'끈기',en:'Perseverance',when:'늦더위·개학 준비',say:'어렵고 귀찮아도 포기하지 않고 끝까지 해 보는 힘',w:[
+ ['끈기/생활','더워도 하던 일 끝까지 마치기','덥고 귀찮아도 정리나 씻기를 중간에 그만두지 않고 끝내기'],
+ ['끈기/도전','안 될 때 "한 번만 더" 해 보기','줄넘기·자전거·수영처럼 잘 안 되는 것을 한 번 더 시도해 보기'],
+ ['끈기/개학','개학 전에 일찍 자고 일찍 일어나기','개학이 가까워지면 잠자는 시간을 조금씩 당겨 보기'],
+ ['끈기/마음','힘들 때 짜증 대신 말로 하기','"힘들어요, 조금 쉬고 할게요" 말하고 다시 이어서 하기']]},
+9:{ko:'협동',en:'Teamwork',when:'2학기·추석',say:'혼자보다 함께할 때 더 잘할 수 있음을 알고 힘을 모으는 힘',w:[
+ ['협동/명절','명절 음식 준비 함께 돕기','송편 빚기, 상 차리기, 그릇 나르기 중 할 수 있는 일 함께 하기'],
+ ['협동/나눔','사촌들과 사이좋게 나누어 놀기','명절에 만난 사촌 동생·형과 장난감을 나누어 쓰며 놀기'],
+ ['협동/친구','친구 생각 먼저 물어보기','놀이를 정할 때 "너는 뭐 하고 싶어?" 하고 먼저 물어보기'],
+ ['협동/응원','가족과 친구 응원해 주기','가족이나 친구가 잘했을 때 "잘했어", "힘내" 말해 주기']]},
+10:{ko:'자신감',en:'Confidence',when:'운동회·가을 나들이',say:'"나는 할 수 있다"고 믿고 씩씩하게 해 보는 힘',w:[
+ ['자신감/목소리','큰 소리로 또박또박 대답하기','질문을 받으면 고개만 끄덕이지 않고 또렷하게 대답하기'],
+ ['자신감/도전','운동회와 발표에서 끝까지 해 보기','이기고 지는 것보다 끝까지 한 것을 함께 칭찬해 주세요'],
+ ['자신감/발표','가족 앞에서 배운 것 보여 주기','도장에서 배운 품새나 발차기를 가족 앞에서 한 번 보여 주기'],
+ ['자신감/자세','허리 펴고 앞을 보며 걷기','가을 나들이나 등굣길에 어깨를 펴고 씩씩하게 걸어 보기']]},
+11:{ko:'정직',en:'Honesty',when:'해가 짧아지는 늦가을',say:'보는 사람이 없어도 바르게 행동하고 사실대로 말하는 힘',w:[
+ ['정직/말','잘못한 일 먼저 사실대로 말하기','먼저 이야기하면 혼내기보다 솔직하게 말한 것을 칭찬해 주세요'],
+ ['정직/약속','집에 오기로 한 시간 지키기','해가 빨리 지는 계절, 놀다가도 약속한 시간에 돌아오기'],
+ ['정직/물건','남의 물건은 물어보고 쓰기','가족이나 친구 물건을 쓰기 전에 "써도 돼?" 하고 먼저 물어보기'],
+ ['정직/사과','핑계 대지 않고 "미안해" 말하기','다투었을 때 남 탓보다 내 잘못을 먼저 인정하고 사과하기']]},
+12:{ko:'배려',en:'Kindness',when:'연말·겨울',say:'다른 사람의 마음을 먼저 생각하고 작은 친절을 베푸는 힘',w:[
+ ['배려/생활','함께 쓰는 공간 깨끗하게 쓰기','식탁과 세면대를 쓴 뒤 다음 사람을 위해 깔끔하게 정리하기'],
+ ['배려/양보','뒤에 오는 사람 위해 문 잡아 주기','추운 날 엘리베이터나 문 앞에서 뒤에 오는 사람 기다려 주기'],
+ ['배려/나눔','안 쓰는 장난감과 옷 나눔하기','연말에 작아진 옷이나 안 쓰는 장난감을 함께 골라 나누기'],
+ ['배려/인사','따뜻한 말로 한 해 인사하기','가족·친구·선생님께 "올해 고마웠어요" 인사 건네기']]}};
+$('myear').onclick=()=>{const m=MS(),P=LIFE_YEAR[Mo];if(!P)return;if(!m.sel.length)return alert('주차를 골라주세요');
+ if(m.sel.some(i=>(m.it[i]||{}).title)&&!confirm(`${Mo}월 미션 글을 연간 계획(${P.ko})으로 바꿀까요?\n(넣어 둔 그림은 그대로 둬요)`))return;
+ m.sel.forEach((i,n)=>{const x=P.w[n%P.w.length],old=m.it[i]||{};m.it[i]={cat:x[0],title:x[1],desc:x[2],img:old.img};if(m.ov){delete m.ov['t'+i];delete m.ov['d'+i]}});
+ m.theme=P.ko+' ('+P.en+')';save();mload();aimsg(`${Mo}월 라이프 스킬 「${P.ko}」 미션을 넣었어요. 고칠 곳은 아래 칸에서 바로 고치면 돼요.`)};
+$('myrv').onclick=()=>{const w=open('','_blank');if(!w)return alert('팝업이 막혔어요');
+ w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>연간 라이프 스킬 계획</title><style>@page{size:A4;margin:12mm}body{font-family:'Noto Sans KR','Malgun Gothic',sans-serif;color:#111;margin:16px}h1{font-size:20px;margin:0 0 4px}p{margin:0 0 10px;color:#444;font-size:13px}table{border-collapse:collapse;width:100%;font-size:12.5px}th,td{border:1px solid #1a2a6a;padding:5px 7px;vertical-align:top;text-align:left}th{background:#e9efff;color:#1a2a6a}td.m{white-space:nowrap;font-weight:900;color:#1a2a6a}small{color:#555}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}</style></head><body><h1>용인대 정도태권도 2관 · 연간 라이프 스킬 계획</h1><p>한 달에 덕목 하나. 도장에서 이야기하고, 집에서는 그 계절에 자연스럽게 생기는 순간을 칭찬해 주세요. 숙제가 아니에요.</p><table><tr><th>달</th><th>시기</th><th>라이프 스킬</th><th>주차별 가정 미션</th></tr>${Object.keys(LIFE_YEAR).map(k=>{const P=LIFE_YEAR[k];return `<tr><td class="m">${k}월</td><td><small>${P.when}</small></td><td><b>${P.ko}</b> <small>${P.en}</small><br><small>${P.say}</small></td><td>${P.w.map((x,i)=>`${i+1}. ${x[1]} <small>[${x[0]}]</small>`).join('<br>')}</td></tr>`}).join('')}</table></body></html>`);w.document.close()};
 $('mpng').onclick=()=>mshot('png');$('mjpg').onclick=()=>mshot('jpg');
 $('mpw').addEventListener('input',e=>{const t=e.target.closest&&e.target.closest('[data-ok]');if(!t)return;const m=MS();(m.ov=m.ov||{})[t.dataset.ok]=t.innerText.replace(/\u00a0/g,' ').replace(/\n$/,'');save()});
 $('mpw').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.closest('[data-ok]')){e.preventDefault();document.execCommand('insertLineBreak')}});
