@@ -233,7 +233,11 @@ function loadFont(n){if(!n)return Promise.resolve();if(FP[n])return FP[n];const 
   $('fmsg').textContent='';render()})()}
 /* ================= 기본 ================= */
 const PCSS=`.P{width:794px;height:1123px;position:relative;background:var(--bg);font-family:var(--bf);overflow:hidden}
-.P img{position:absolute}.hl{left:0;top:0;width:335px;height:138px}.P .hr{position:absolute;left:548px;top:0;width:246px;height:140px}.ft{left:266px;top:1036px;width:262px;height:84px}
+.P img{position:absolute}.hl{left:0;top:0;width:335px;height:138px}.P .vt{position:absolute;left:8px;top:5px;width:327px;height:131px;box-sizing:border-box;border:2px solid var(--tbd);border-radius:10px;overflow:hidden;background:#fff;font-family:var(--tf);color:#222}
+.vt .vh{height:25px;line-height:25px;text-align:center;font-size:16px;font-weight:800;background:var(--tbd);color:#fff}
+.vt .vr{display:flex;align-items:center;height:17px;line-height:17px;font-size:13px;font-weight:700;white-space:nowrap}.vt .vr:nth-child(odd){background:var(--db)}
+.vt .vr b{width:58px;text-align:center;color:var(--ht);font-weight:800}.vt .vr span{width:138px}.vt .vr.sp b,.vt .vr.sp span{color:#d62828}
+.P .hr{position:absolute;left:548px;top:0;width:246px;height:140px}.ft{left:266px;top:1036px;width:262px;height:84px}
 .P .cn{position:absolute;top:1035px}
 .tt{position:absolute;left:350px;top:0;width:180px;height:130px}.tt i{position:absolute;top:0;width:3px;height:26px;background:var(--tol)}.s1{left:22px}.s2{left:155px}
 .tb{position:absolute;left:0;top:24px;width:180px;height:82px;box-sizing:border-box;background:var(--tbg);border:5px solid var(--tbd);outline:2px solid var(--tol);border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:var(--tf);font-weight:800;font-size:17px;line-height:1.4;color:var(--tt)}
@@ -320,7 +324,7 @@ function fit(l,pref,hh,ww){const mx=Math.max(1,...l.map(wd))*1.01;return Math.ma
 function poster(ex){const rows=weeks(Y,Mo),n=rows.length,top=175,bot=1030,rh=(bot-top)/n,cw=778/6,cs=cells(),tn=theme(),T=TH[tn];
  const vars=`--hb:${T.hb};--ht:${T.ht};--gl:${T.gl};--db:${T.db};--tbg:${T.tbg};--tbd:${T.tbd};--tol:${T.tol};--tt:${T.tt};--sa:${T.sa};--bg:${T.bg};--tf:${fam(S.ft)};--bf:${fam(S.fb)}`;
  const art=S.art?`<img class="hr" src="${S.art}"/>`:tn==='basic'?`<img class="hr" src="${A.art}"/>`:artOf(tn);
- let h=`<div class="P" style='${vars}'><img class="hl" src="${A.left}"/><div class="tt"><i class="s1"></i><i class="s2"></i><div class="tb"><div>용인대 정도 태권도</div><div class="m">${Mo}월 수련 계획표</div></div></div>${art}`;
+ let h=`<div class="P" style='${vars}'>${timeBox()}<div class="tt"><i class="s1"></i><i class="s2"></i><div class="tb"><div>용인대 정도 태권도</div><div class="m">${Mo}월 수련 계획표</div></div></div>${art}`;
  h+='<div class="G" style="top:145px">'+DN.slice(1).map((d,i)=>`<div class="H${i==5?' sa':''}">${d}</div>`).join('')+'</div>';
  rows.forEach((wk,r)=>{h+=`<div class="G" style="top:${top+r*rh}px;height:${rh}px">`;
   for(const dt of wk){if(!dt){h+='<div class="C"><div class="d"></div></div>';continue}const k=ik(dt),c=cs[k]||{},hol=c.hol,l=hol?[hol]:(c.l||[]);
@@ -329,6 +333,11 @@ function poster(ex){const rows=weeks(Y,Mo),n=rows.length,top=175,bot=1030,rh=(bo
   h+='</div>'});
  return h+corOf(tn)+`<img class="ft" src="${A.foot}"/></div>`}
 const allk=d=>weeks(Y,Mo).map(w=>w[d-1]).filter(Boolean).map(ik);
+/* 방학 수련시간 (1·2월 겨울방학, 8월 여름방학). 다른 달은 학기 중 시간표 그림 */
+const VAC={1:'겨울방학',2:'겨울방학',8:'여름방학'};
+const VT=[['특강','오후 1:30~2:20',''],['1부','오후 2:30~3:20','초등부'],['2부','오후 3:30~4:20','초등부/유치부'],['3부','오후 4:30~5:20','초등부/유치부'],['4부','오후 5:30~6:20','초등부/유치부'],['5부','오후 6:30~7:20','시범단/국기원']];
+function timeBox(){const v=VAC[+Mo];if(!v)return `<img class="hl" src="${A.left}"/>`;
+ return `<div class="vt"><div class="vh">${v} 수련시간 안내</div>${VT.map((r,i)=>`<div class="vr${i?'':' sp'}"><b>${r[0]}</b><span>${r[1]}</span><em style="font-style:normal">${r[2]}</em></div>`).join('')}</div>`}
 function render(){$('pw').innerHTML=poster(false);const s=Math.min(1,(innerWidth-8)/794);$('pw').style.transform=`scale(${s})`;$('ow').style.width=794*s+'px';$('ow').style.height=1123*s+'px';
  const w=[1,2,3,4,5,6].map(d=>{const ks=allk(d);return ks.length&&ks.every(k=>sel.has(k))});document.querySelectorAll('#wd input').forEach((e,i)=>e.checked=w[i]);sheet()}
 /* ================= 아래 편집 창 ================= */
