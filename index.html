@@ -28,6 +28,13 @@ textarea{width:100%;box-sizing:border-box;height:110px;font:inherit;padding:8px;
 label{white-space:nowrap}
 #ow{overflow:hidden;margin:8px auto}#pw{transform-origin:0 0;width:794px}
 #fmsg{font-size:12px;color:#888}
+.stp{min-width:40px;font-weight:800;font-size:18px;line-height:1;padding:7px 0}
+.grp{display:inline-flex;align-items:center;gap:5px;border:1px solid #cdd5e0;border-radius:10px;padding:4px 8px;background:#f8fafd;font-size:13px}
+.pk{position:fixed;inset:0;background:rgba(20,30,60,.45);z-index:30;display:flex;align-items:center;justify-content:center;padding:12px}
+.pkb{background:#fff;border-radius:14px;width:min(860px,100%);max-height:88vh;overflow:auto;padding:0 14px 14px}
+.pkh{position:sticky;top:0;background:#fff;display:flex;gap:8px;align-items:center;padding:12px 0;border-bottom:1px solid #d5ddef;z-index:1}.pkh b{flex:1;font-size:16px}
+.pkb h4{margin:14px 0 6px;color:#1a2a6a;font-size:14px}.pkg{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
+.pkg button{background:#fff;padding:6px 4px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;line-height:1.25;color:#333}.pkg button:active{transform:scale(.96)}.pkg img{width:100%;height:78px;object-fit:contain}
 /* 아래 편집 창 */
 .sh{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:3px solid #2a6df4;box-shadow:0 -6px 20px rgba(0,0,0,.18);max-height:62vh;overflow:auto;z-index:9;border-radius:14px 14px 0 0}
 .sh.hide{display:none}
@@ -53,11 +60,13 @@ label{white-space:nowrap}
 <label>테마 <select id="th"><option value="auto">자동(계절)</option><option value="spring">봄</option><option value="summer">여름</option><option value="autumn">가을</option><option value="winter">겨울</option><option value="basic">기본(원래)</option></select></label>
 <label>제목 글꼴 <select id="ft"></select></label><label>칸 글꼴 <select id="fb"></select></label><span id="fmsg"></span>
 <label>토요일 자동문구 <select id="sat"></select></label>
+<span class="grp"><b>이 달 글자 전체</b><button id="fam" class="stp">−</button><button id="fap" class="stp">+</button><button id="far">처음 크기로</button></span>
+<span class="grp"><label><input type="checkbox" id="apc"> 칸 그림 알아서 넣기</label><button id="pam" class="stp">−</button><button id="pap" class="stp">+</button></span>
 <button id="png" class="b">PNG 저장</button><button id="prt">인쇄/PDF</button>
 <label style="font-size:12px;color:#666">오른쪽 위 그림 바꾸기 <input type="file" id="art" accept="image/*" style="width:150px"></label><button id="artr">계절 그림으로</button></div>
 <div id="ow"><div id="pw"></div></div>
 <div class="pn no"><span style="width:100%">달력 칸을 누르면 선택되고 아래에 편집 창이 열려요. 요일 전체 선택:</span>
-<span id="wd"></span><button id="mg">문구함 관리</button><button id="nt" class="b">📢 학부모 안내문 만들기</button><button id="aib" class="b" style="background:#7a3ad0;border-color:#7a3ad0">✨ AI 도우미 (미션지·안내문·답장)</button></div>
+<span id="wd"></span><button id="mg">문구함 관리</button><button id="nt" class="b">📢 학부모 안내문 만들기</button><button id="aib" class="b" style="background:#7a3ad0;border-color:#7a3ad0">라이프 스킬 미션지 · 안내문 · 답장</button></div>
 <div id="ai" class="no" style="display:none;background:#fff;border-top:3px solid #7a3ad0;padding:10px">
  <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><b style="font-size:16px;color:#5a2ab0;margin-right:6px">✨ 제미나이 AI 도우미</b>
   <button class="aitab on" data-t="m">📝 미션지 만들기</button><button class="aitab" data-t="n">📢 안내문</button><button class="aitab" data-t="r">💬 학부모 답장</button><span id="aimsg" style="font-size:12px;color:#7a3ad0"></span></div>
@@ -66,7 +75,8 @@ label{white-space:nowrap}
  <div class="aip" id="ai-m">
   <div class="aibox"><b id="mt-title">미션 넣을 주차</b><div id="mwk" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"></div>
    <textarea id="mhint" style="height:54px;margin-top:6px" placeholder="(선택) 이번 달 주제나 바라는 점 예) 겨울방학 앞두고 생활습관 / 감사 표현 위주로"></textarea>
-   <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><button id="mgen" class="b" style="background:#7a3ad0;border-color:#7a3ad0">✨ AI로 미션 만들기</button><button id="myear" class="b">연간 계획으로 채우기</button><button id="myrv">연간 계획 보기</button><button id="mimg">🎨 AI로 그림도 만들기</button><button id="mjpg" class="b">📷 사진 저장 (밴드용 JPG)</button><button id="mpng">PNG 저장</button><button id="mprt">인쇄/PDF</button><button id="mto">안내문에 미션 넣기</button><button id="mrst">표 글자 원래대로</button></div><div style="font-size:12px;color:#444;margin-top:6px">🎨 무료 그림 예비 서비스(Pollinations) 키 <input id="mpk" placeholder="없어도 돼요 · 있으면 더 안정적" style="width:220px;padding:4px 6px;border:1px solid #b9c3d3;border-radius:6px"> <small style="color:#888">키를 넣었을 때만, Gemini가 막히면 이쪽을 써요</small></div><div style="font-size:12px;color:#666;margin-top:4px">💡 미리보기의 요일·날짜·[ ] 칸을 눌러 직접 고칠 수 있어요. 미션 제목·설명·응원 칸도 눌러서 고칠 수 있어요. 스페이스로 띄어쓰기, Enter로 줄바꿈 (PNG·인쇄에 그대로 반영돼요)</div>
+   <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><button id="mgen" class="b" style="background:#7a3ad0;border-color:#7a3ad0">✨ AI로 미션 만들기</button><button id="myear" class="b">연간 계획으로 채우기</button><button id="myrv">연간 계획 보기</button><button id="mimg">🎨 AI로 그림도 만들기</button><button id="mjpg" class="b">📷 사진 저장 (밴드용 JPG)</button><button id="mpng">PNG 저장</button><button id="mprt">인쇄/PDF</button><button id="mprn" class="b" style="display:none">이름 넣어 인쇄</button><button id="mto">안내문에 미션 넣기</button><button id="mrst">표 글자 원래대로</button></div>
+   <div id="mfz" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><span class="grp"><b>제목 글자</b><button class="stp" data-z="t,-1">−</button><button class="stp" data-z="t,1">+</button></span><span class="grp"><b>설명 글자</b><button class="stp" data-z="d,-1">−</button><button class="stp" data-z="d,1">+</button></span><span class="grp"><b>요일 글자</b><button class="stp" data-z="h,-1">−</button><button class="stp" data-z="h,1">+</button></span><span class="grp"><b>칭찬 칸 글자</b><button class="stp" data-z="p,-1">−</button><button class="stp" data-z="p,1">+</button></span><button data-z="0,0">처음 크기로</button></div><div style="font-size:12px;color:#444;margin-top:6px">🎨 무료 그림 예비 서비스(Pollinations) 키 <input id="mpk" placeholder="없어도 돼요 · 있으면 더 안정적" style="width:220px;padding:4px 6px;border:1px solid #b9c3d3;border-radius:6px"> <small style="color:#888">키를 넣었을 때만, Gemini가 막히면 이쪽을 써요</small></div><div style="font-size:12px;color:#666;margin-top:4px">💡 미리보기의 요일·날짜·[ ] 칸을 눌러 직접 고칠 수 있어요. 미션 제목·설명·응원 칸도 눌러서 고칠 수 있어요. 스페이스로 띄어쓰기, Enter로 줄바꿈 (PNG·인쇄에 그대로 반영돼요)</div>
    <div style="font-size:12px;color:#888;margin-top:4px">미션 글은 아래 칸에서 직접 고쳐도 돼요. 그림은 칸 옆 [그림 바꾸기]로 내 사진·그림을 넣을 수도 있어요.</div></div>
   <div id="medit"></div>
   <div style="overflow:hidden;margin-top:8px" id="mow"><div id="mpw" style="transform-origin:0 0;width:794px"></div></div>
@@ -114,9 +124,11 @@ label{white-space:nowrap}
   <div class="col">
    <h4>✏️ 직접 고치기</h4>
    <textarea id="tx" placeholder="한 줄에 한 문구씩 (엔터 = 줄 추가)"></textarea>
-   <div class="row"><label>색 <input type="color" id="co" value="#111111"></label><label>크기 <input type="number" id="sz" value="17" min="8" max="40"></label><label><input type="checkbox" id="bd" checked> 굵게</label></div>
+   <div class="row"><b style="font-size:13px">글자 크기</b><button id="szm" class="stp">−</button><input type="number" id="sz" value="17" min="8" max="60"><button id="szp" class="stp">+</button><span id="szi" style="font-size:12px;color:#c04a00"></span></div>
+   <div class="row"><label>색 <input type="color" id="co" value="#111111"></label><label><input type="checkbox" id="bd" checked> 굵게</label></div>
    <div class="row"><label><input type="checkbox" id="hl"> 쉬는 날</label><input id="hn" placeholder="휴관" style="width:80px;padding:6px;border:1px solid #b9c3d3;border-radius:8px"></div>
-   <div class="row"><label style="font-size:12px">그림 <input type="file" id="im" accept="image/*" style="width:120px"></label><button id="ri">그림 빼기</button></div>
+   <div class="row"><b style="font-size:13px">그림</b><button id="ipk" class="b">그림 고르기</button><button id="iau">알아서 맞게</button><button id="ri">그림 빼기</button></div>
+   <div class="row"><b style="font-size:13px">그림 크기</b><button id="ism" class="stp">−</button><button id="isp" class="stp">+</button><label style="font-size:12px">내 사진 넣기 <input type="file" id="im" accept="image/*" style="width:120px"></label></div>
    <div class="row"><button id="ae" class="b">선택한 칸에 적용</button><button id="cl" class="r">칸 비우기</button></div>
    <div class="row"><button id="sv">문구함에 새로 저장</button><button id="so" style="display:none">덮어쓰기</button><button id="sc" style="display:none">취소</button></div>
    <div class="edn" id="em"></div>
@@ -230,7 +242,7 @@ const PCSS=`.P{width:794px;height:1123px;position:relative;background:var(--bg);
 .H{height:30px;line-height:30px;text-align:center;font-weight:800;font-size:18px;border-top:1.5px solid var(--gl);border-right:1.5px solid var(--gl);border-bottom:1.5px solid var(--gl);background:var(--hb);color:var(--ht);font-family:var(--tf)}.H.sa{color:var(--sa)}
 .C{position:relative;border-right:1.5px solid var(--gl);border-bottom:1.5px solid var(--gl);box-sizing:border-box;overflow:hidden;background:#fff}
 .d{position:absolute;top:0;left:0;right:0;height:22px;line-height:22px;text-align:center;font-weight:700;font-size:15px;color:#222;background:var(--db);border-bottom:1.5px solid var(--gl)}.d.red{color:#d62828}.d.sa{color:var(--sa)}
-.x{position:absolute;left:2px;right:2px;top:25px;bottom:2px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.x{position:absolute;left:2px;right:2px;top:23px;bottom:1px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
 .x img{position:static;max-width:100%;object-fit:contain;margin-bottom:3px}.C.sel{outline:4px solid #ff9800;outline-offset:-4px;background:#fff6e0}`;
 document.getElementById('ps').textContent=PCSS;
 const $=id=>document.getElementById(id),pad=n=>String(n).padStart(2,'0'),DN=['일','월','화','수','목','금','토'];
@@ -265,13 +277,46 @@ let Y,Mo,sel=new Set(),edImg,edIdx=-1,pday=1,pnum=-1,manage=false;
 const key=()=>Y+'-'+pad(Mo);
 const theme=()=>{const t=S.T[key()]||'auto';return t==='auto'?season(Mo):t};
 function weeks(y,m){const o=[];let w=null;for(let d=1,n=new Date(y,m,0).getDate();d<=n;d++){const dt=new Date(y,m-1,d),wd=dt.getDay();if(wd===0)continue;if(!w||wd===1){w=Array(6).fill(null);o.push(w)}w[wd-1]=dt}return o}
-const fill=p=>({l:[...p.l],c:p.c,s:p.s,b:p.b});
+const fill=p=>{const o={l:[...p.l],c:p.c,s:p.s,b:p.b};for(const k of['fx','is','ni','img'])if(p[k])o[k]=p[k];return o};
 function autofill(){const h=hmap(Y),cells={};for(const wk of weeks(Y,Mo))for(const dt of wk){if(!dt)continue;const k=ik(dt);
  if(h[k])cells[k]={hol:h[k]};else{const wd=dt.getDay(),L=S.P[wd],p=L[wd===6?S.sat-1:0]||L.find(Boolean);if(p)cells[k]=fill(p)}}S.M[key()]=cells;save()}
 const cells=()=>S.M[key()]||(autofill(),S.M[key()]);
+
+/* ================= 12/31 그림 모음 (art 폴더) =================
+   칸에는 그림 파일 이름만 적어 두고, 사진으로 저장할 때 그림을 안에 넣어요 */
+const CP=[['수련',[['punch','기본동작 · 품새'],['kick','발차기 · 겨루기'],['rope','줄넘기'],['target','제미타 · 타격'],['board','격파'],['roll','구르기 · 체조'],['cartwheel','옆돌기 · 핸드스프링'],['run','왕복달리기 · 체력'],['pushup','팔굽혀펴기'],['stretch','스트레칭'],['tug','줄다리기'],['ball','레크레이션'],['demo','시범단'],['exam','승급심사'],['belt','띠 수여 · 국기원']]],
+ ['쉬는 날 · 명절',[['home','휴관 · 주말'],['newyear','새해'],['hanbok','설날'],['chuseok','추석'],['flag','국경일'],['gift','어린이날'],['lantern','부처님오신날'],['xmas','성탄절']]]];
+const AP=n=>'art/'+n+'.webp',C_=n=>AP('c_'+n);
+/* 앞쪽 규칙이 먼저. 두 번째 묶음은 문구에서 가장 먼저 나오는 낱말을 따라가요 */
+const PR1=[[/성탄|크리스마스/,'xmas'],[/신정|새해/,'newyear'],[/설날|설 ?연휴|세배/,'hanbok'],[/추석|한가위/,'chuseok'],[/부처님/,'lantern'],[/어린이날/,'gift'],[/삼일절|광복절|개천절|한글날|현충일|제헌절|선거/,'flag'],[/대체공휴일|휴관|휴원|방학|쉬는/,'home'],
+ [/줄넘기[^가-힣]*(승급 ?)?심사/,'rope'],[/심사 ?연습/,'punch'],[/국기원|승품|승단/,'belt'],[/심사/,'exam'],[/격파/,'board'],[/줄다리기/,'tug'],[/시범단/,'demo'],[/제미타|블록삿/,'target']];
+const PR2=[[/레크|놀이|피구|게임/,'ball'],[/핸드스프링|옆돌기/,'cartwheel'],[/구르기|체조/,'roll'],[/발차기|돌려차기|옆차기|겨루기|미트/,'kick'],[/스트레칭|유연/,'stretch'],[/팔굽혀|코어|근력/,'pushup'],[/왕복|달리기|체력/,'run'],[/줄넘기|점핑/,'rope'],[/품새|기본동작|태권도|지르기/,'punch'],[/주말/,'home']];
+function autoPic(t){t=String(t||'');if(!t.trim())return'';for(const[r,n]of PR1)if(r.test(t))return C_(n);let b=1e9,o='';for(const[r,n]of PR2){const i=t.search(r);if(i>=0&&i<b){b=i;o=n}}return o?C_(o):''}
+const picOf=c=>c.ni?'':c.img||(S.ap===0?'':autoPic(c.hol||(c.l||[]).join(' ')));
+/* 그림 고르는 창 */
+function picker(kind,cb){const o=document.createElement('div');o.className='pk no';
+ const g=(h,a)=>`<h4>${h}</h4><div class="pkg">${a.map(([p,n])=>`<button data-p="${p}"><img src="${p}" loading="lazy" alt="">${n}</button>`).join('')}</div>`;
+ const cs=CP.map(([h,a])=>g(h,a.map(([n,k])=>[C_(n),k]))).join(''),ms=Object.keys(LIFE_YEAR).map(m=>g(`${m}월 · ${LIFE_YEAR[m].ko}`,LIFE_YEAR[m].w.map((w,i)=>[AP('m'+pad(m)+'_'+(i+1)),esc(w[1])])));
+ const cur=+Mo,ord=[...ms.slice(cur-1),...ms.slice(0,cur-1)].join('');
+ o.innerHTML=`<div class="pkb"><div class="pkh"><b>그림 고르기</b><button data-x>닫기</button></div>${kind==='m'?ord+cs:cs+ord}</div>`;
+ o.onclick=e=>{const b=e.target.closest('[data-p]');if(b){cb(b.dataset.p);o.remove()}else if(e.target===o||e.target.closest('[data-x]'))o.remove()};document.body.appendChild(o)}
+/* 저장할 때 그림 파일을 글 안에 넣기 */
+const DU={};
+async function emb(h){const fs=[...new Set(h.match(/art\/\w+\.webp/g)||[])];
+ await Promise.all(fs.map(async f=>{if(DU[f])return;const r=await fetch(f);if(!r.ok)throw new Error('그림을 못 불러왔어요');const b=await r.blob();DU[f]=await new Promise((ok,no)=>{const q=new FileReader();q.onload=()=>ok(q.result);q.onerror=no;q.readAsDataURL(b)})}));
+ return h.replace(/art\/\w+\.webp/g,f=>DU[f])}
 /* ---- 글씨 크기 자동 맞춤 ---- */
-function fit(l,pref,hh,ww){const wd=s=>[...s].reduce((a,c)=>a+(/[ㄱ-힣一-鿿]/.test(c)?1:/\s/.test(c)?.3:/[A-Za-z0-9]/.test(c)?.58:.45),0);
- const mx=Math.max(1,...l.map(wd));return Math.max(8,Math.min(pref,hh/(l.length*1.28)-.5,(ww-10)/mx))|0}
+const MC=document.createElement('canvas').getContext('2d');let WF='';
+/* 글자 폭을 실제 글꼴로 재요 (글자 크기 1 기준) */
+const wd=s=>{MC.font='800 100px '+(WF||SYS);return MC.measureText(String(s)).width/100};
+/* 글자 크기 f로 폭 w 안에 쓰면 몇 줄이 되는지 (띄어쓰기에서 줄을 바꿔요) */
+function rowsAt(l,f,w){let n=0;for(const s of l){let x=0,r=1;for(const t of String(s).split(' ')){const q=wd(t)*f*1.01;if(x&&x+f*.3+q>w){r++;x=0}if(q>w){r+=Math.ceil(q/w)-1;x=q%w}else x+=(x?f*.3:0)+q}n+=r}return n}
+/* 칸 하나의 글자 · 그림 크기. 직접 정한 크기(fx)는 줄을 바꿔서라도 그대로 지켜요 */
+function lay(c,l,rh,cw,pic){WF=fam(S.fb);const H=rh-27,W=cw-6,n=Math.max(1,l.length),ps=S.ps||1,L=l.length?l:[''];let f;
+ if(c.fx){f=Math.max(8,Math.min(60,c.s||17));while(f>8&&rowsAt(L,f,W)*f*1.14>H)f--}
+ else{const pr=c.hol?18:(c.s||17),rs=pic?Math.min(c.is||(n>=6?38:n>=5?42:n>=4?52:70)*ps,H*.6):0;f=fit(L,pr,H-rs,cw)}
+ const tr=l.length?rowsAt(L,f,W)*f:0,lh=c.fx?Math.max(1.14,Math.min(1.28,(H-2)/(tr||1))):1.28,left=H-tr*(c.fx&&pic?Math.min(lh,1.2):lh)-3;let ih=pic?Math.min(c.is||74*ps,left):0;if(ih<20)ih=0;return{f,ih:Math.round(ih),lh:ih&&c.fx?Math.min(lh,1.2):lh}}
+function fit(l,pref,hh,ww){const mx=Math.max(1,...l.map(wd))*1.01;return Math.max(8,Math.min(pref,hh/(l.length*1.28)-.5,(ww-10)/mx))|0}
 function poster(ex){const rows=weeks(Y,Mo),n=rows.length,top=175,bot=1030,rh=(bot-top)/n,cw=778/6,cs=cells(),tn=theme(),T=TH[tn];
  const vars=`--hb:${T.hb};--ht:${T.ht};--gl:${T.gl};--db:${T.db};--tbg:${T.tbg};--tbd:${T.tbd};--tol:${T.tol};--tt:${T.tt};--sa:${T.sa};--bg:${T.bg};--tf:${fam(S.ft)};--bf:${fam(S.fb)}`;
  const art=S.art?`<img class="hr" src="${S.art}"/>`:tn==='basic'?`<img class="hr" src="${A.art}"/>`:artOf(tn);
@@ -279,8 +324,8 @@ function poster(ex){const rows=weeks(Y,Mo),n=rows.length,top=175,bot=1030,rh=(bo
  h+='<div class="G" style="top:145px">'+DN.slice(1).map((d,i)=>`<div class="H${i==5?' sa':''}">${d}</div>`).join('')+'</div>';
  rows.forEach((wk,r)=>{h+=`<div class="G" style="top:${top+r*rh}px;height:${rh}px">`;
   for(const dt of wk){if(!dt){h+='<div class="C"><div class="d"></div></div>';continue}const k=ik(dt),c=cs[k]||{},hol=c.hol,l=hol?[hol]:(c.l||[]);
-   const ih=c.img?46:0,fs=fit(l.length?l:[''],hol?18:(c.s||17),rh-31-ih,cw),col=hol?'#d62828':(c.c||'#111');
-   h+=`<div class="C${!ex&&sel.has(k)?' sel':''}" data-k="${k}"><div class="d${hol?' red':dt.getDay()===6?' sa':''}">${dt.getDate()}</div><div class="x">${c.img?`<img src="${c.img}" style="height:42px"/>`:''}<div style="font-size:${fs}px;line-height:1.28;color:${col};font-weight:${hol||c.b?800:500}">${l.map(esc).join('<br/>')}</div></div></div>`}
+   const pic=picOf(c),{f:fs,ih,lh}=lay(c,l,rh,cw,pic),col=hol?'#d62828':(c.c||'#111');
+   h+=`<div class="C${!ex&&sel.has(k)?' sel':''}" data-k="${k}" data-f="${fs}" data-h="${ih}"><div class="d${hol?' red':dt.getDay()===6?' sa':''}">${dt.getDate()}</div><div class="x">${ih?`<img src="${pic}" style="height:${ih}px"/>`:''}<div style="max-width:100%;overflow-wrap:anywhere;word-break:keep-all;font-size:${fs}px;line-height:${lh.toFixed(3)};color:${col};font-weight:${hol||c.b?800:500}">${l.map(esc).join('<br/>')}</div></div></div>`}
   h+='</div>'});
  return h+corOf(tn)+`<img class="ft" src="${A.foot}"/></div>`}
 const allk=d=>weeks(Y,Mo).map(w=>w[d-1]).filter(Boolean).map(ik);
@@ -294,21 +339,44 @@ function sheet(){const open=sel.size>0||manage;$('sh').classList.toggle('hide',!
  document.body.style.paddingBottom=open?Math.min($('sh').scrollHeight,innerHeight*.62)+'px':'0'}
 function done(){sel.clear();edIdx=-1;edImg=undefined;$('im').value='';render();pl()}
 const lines=()=>$('tx').value.split('\n').map(s=>s.trim()).filter(Boolean);
-function load(c){c=c||{};$('tx').value=(c.hol?[]:c.l||[]).join('\n');$('co').value=c.c||'#111111';$('sz').value=c.s||17;$('bd').checked=c.b!==0;$('hl').checked=!!c.hol;$('hn').value=c.hol||'';edImg=undefined;$('im').value=''}
+function load(c){c=c||{};$('tx').value=(c.hol?[]:c.l||[]).join('\n');$('co').value=c.c||'#111111';szT=!!c.fx;szShow();$('bd').checked=c.b!==0;$('hl').checked=!!c.hol;$('hn').value=c.hol||'';edImg=undefined;$('im').value=''}
+/* 12/31 크기 · 색 · 그림은 누르는 즉시 달력에 보여요 */
+let szT=false;
+const box=k=>document.querySelector(`#pw .C[data-k="${k}"]`),first=()=>[...sel][0];
+function szShow(){const b=sel.size?box(first()):null;if(b)$('sz').value=b.dataset.f;else if(edIdx<0&&!sel.size)$('sz').value=17}
+function live(fn){if(!sel.size)return;const cs=cells();for(const k of sel){const c=cs[k]=cs[k]||{l:[]};fn(c,box(k),k)}save();render()}
+function setSz(v,step){v=Math.max(8,Math.min(60,v|0));szT=true;if(!sel.size){$('sz').value=v;return}
+ live((c,b)=>{const now=b?+b.dataset.f:17;c.s=step?Math.max(8,now+step):v;c.fx=1});
+ const got=+box(first()).dataset.f,want=cells()[first()].s;$('szi').textContent=got<want?`이 칸에 들어가는 가장 큰 크기예요 (${got})`:'';for(const k of sel){const c=cells()[k],b=box(k);if(b&&c.s>+b.dataset.f)c.s=+b.dataset.f}save();
+ if(step||document.activeElement!==$('sz'))$('sz').value=got}
+$('szm').onclick=()=>setSz(+$('sz').value-1,-1);$('szp').onclick=()=>setSz(+$('sz').value+1,1);
+$('sz').oninput=()=>{if(+$('sz').value>=8)setSz(+$('sz').value)};
+$('sz').onchange=()=>{const b=sel.size&&box(first());if(b)$('sz').value=b.dataset.f};
+$('co').oninput=()=>live(c=>{c.c=$('co').value});$('bd').onchange=()=>live(c=>{c.b=$('bd').checked?1:0});
+$('ipk').onclick=()=>{if(!sel.size)return alert('달력 칸을 먼저 눌러 주세요');picker('c',p=>live(c=>{c.img=p;delete c.ni}))};
+$('iau').onclick=()=>live(c=>{delete c.img;delete c.ni;delete c.is});
+const isz=d=>live((c,b)=>{c.is=Math.max(20,Math.min(130,(b&&+b.dataset.h||40)+d))});
+$('ism').onclick=()=>isz(-6);$('isp').onclick=()=>isz(6);
+/* 이 달 전체 */
+function allSz(d){const cs=cells();document.querySelectorAll('#pw .C[data-k]').forEach(b=>{const c=cs[b.dataset.k];if(!c||!(c.hol||(c.l||[]).length))return;if(d){c.s=Math.max(8,+b.dataset.f+d);c.fx=1}else{c.s=17;delete c.fx}});save();render();
+ if(d>0){document.querySelectorAll('#pw .C[data-k]').forEach(b=>{const c=cs[b.dataset.k];if(c&&c.fx&&c.s>+b.dataset.f)c.s=+b.dataset.f});save()}szShow()}
+$('fam').onclick=()=>allSz(-1);$('fap').onclick=()=>allSz(1);$('far').onclick=()=>allSz(0);
+$('apc').checked=S.ap!==0;$('apc').onchange=()=>{S.ap=$('apc').checked?1:0;save();render()};
+const psz=d=>{S.ps=Math.max(.5,Math.min(1.8,+((S.ps||1)+d).toFixed(2)));save();render()};$('pam').onclick=()=>psz(-.1);$('pap').onclick=()=>psz(.1);
 $('pw').onclick=e=>{const c=e.target.closest('.C[data-k]');if(!c)return;const k=c.dataset.k;
- if(sel.has(k))sel.delete(k);else{sel.add(k);if(sel.size===1){load(cells()[k]);edIdx=-1;pday=pd(k).getDay()||1;pnum=-1}}render();pl()};
+ if(sel.has(k))sel.delete(k);else{sel.add(k);if(sel.size===1){$('szi').textContent='';load(cells()[k]);edIdx=-1;pday=pd(k).getDay()||1;pnum=-1}}render();pl()};
 $('ca').onclick=()=>{sel.clear();render()};
 $('shc').onclick=()=>{sel.clear();manage=false;edIdx=-1;render();pl()};
 $('mg').onclick=()=>{manage=true;render();pl();$('sh').scrollTop=0};
 $('wd').innerHTML=[1,2,3,4,5,6].map(d=>`<label style="margin-right:8px"><input type="checkbox" data-d="${d}"> ${DN[d]}</label>`).join('');
 $('wd').onchange=e=>{const d=+e.target.dataset.d,was=sel.size;allk(d).forEach(k=>e.target.checked?sel.add(k):sel.delete(k));if(e.target.checked){pday=d;pnum=-1;if(!was){const k=allk(d)[0];k&&load(cells()[k]);edIdx=-1}}render();pl()};
 /* 왼쪽: 직접 고치기 */
-$('ae').onclick=()=>{const cs=cells();for(const k of sel){const c=cs[k]||{};c.l=lines();c.c=$('co').value;c.s=+$('sz').value||17;c.b=$('bd').checked?1:0;
+$('ae').onclick=()=>{const cs=cells();for(const k of sel){const c=cs[k]||{};c.l=lines();c.c=$('co').value;if(szT){c.s=+$('sz').value||17;c.fx=1}c.b=$('bd').checked?1:0;
  if($('hl').checked)c.hol=$('hn').value||'휴관';else delete c.hol;if(edImg!==undefined){if(edImg)c.img=edImg;else delete c.img}cs[k]=c}save();done()};
 $('cl').onclick=()=>{const cs=cells();for(const k of sel)cs[k]={l:[]};save();done()};
 function small(file,max,cb){const r=new FileReader();r.onload=()=>{const i=new Image();i.onload=()=>{const s=Math.min(1,max/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*s;c.height=i.height*s;c.getContext('2d').drawImage(i,0,0,c.width,c.height);cb(c.toDataURL('image/png'))};i.src=r.result};r.readAsDataURL(file)}
-$('im').onchange=e=>e.target.files[0]&&small(e.target.files[0],140,u=>edImg=u);$('ri').onclick=()=>{edImg=null;$('im').value=''};
-const cur=()=>({l:lines(),c:$('co').value,s:+$('sz').value||17,b:$('bd').checked?1:0});
+$('im').onchange=e=>e.target.files[0]&&small(e.target.files[0],260,u=>live(c=>{c.img=u;delete c.ni}));$('ri').onclick=()=>{$('im').value='';live(c=>{delete c.img;c.ni=1})};
+const cur=()=>{const o={l:lines(),c:$('co').value,s:szT?+$('sz').value||17:17,b:$('bd').checked?1:0};if(szT)o.fx=1;const c=sel.size?cells()[first()]||{}:{};for(const k of['is','ni','img'])if(c[k])o[k]=c[k];return o};
 $('sv').onclick=()=>{const p=cur(),a=S.P[pday];if(!p.l.length)return alert('문구를 적어주세요');const i=pnum>=0&&!a[pnum]?pnum:a.indexOf(null);if(i<0)return alert('1~10번이 모두 찼어요. 덮어쓰거나 하나 삭제해 주세요');a[i]=p;pnum=i;save();done()};
 $('so').onclick=()=>{const p=cur();if(!p.l.length)return alert('문구를 적어주세요');S.P[pday][edIdx]=p;pnum=edIdx;save();done()};
 $('sc').onclick=()=>{edIdx=-1;pl()};
@@ -438,11 +506,11 @@ $('rf').onclick=()=>{if(confirm(Mo+'월을 기본 문구로 다시 채울까요?
 $('png').onclick=async()=>{const b=$('png');b.disabled=true;b.textContent='만드는 중…';
  try{await Promise.all([loadFont(S.ft),loadFont(S.fb)]).catch(()=>{});
  const fc=[...new Set([S.ft,S.fb])].filter(n=>n&&FB[n]).map(n=>`@font-face{font-family:"PF ${n}";src:url(data:font/ttf;base64,${FB[n]})}`).join('');
- const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="1588" height="2246" viewBox="0 0 794 1123"><foreignObject width="794" height="1123"><div xmlns="http://www.w3.org/1999/xhtml"><style>${fc}${PCSS}</style>${poster(true)}</div></foreignObject></svg>`;
+ const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="1588" height="2246" viewBox="0 0 794 1123"><foreignObject width="794" height="1123"><div xmlns="http://www.w3.org/1999/xhtml"><style>${fc}${PCSS}</style>${await emb(poster(true))}</div></foreignObject></svg>`;
  await new Promise(ok=>{const i=new Image();i.onload=()=>{setTimeout(()=>{const c=document.createElement('canvas');c.width=1588;c.height=2246;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,1588,2246);x.drawImage(i,0,0,1588,2246);
   c.toBlob(bl=>{const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=`plan_${key()}.png`;a.click();ok()})},300)};i.onerror=()=>{alert('PNG 저장에 실패했어요. 인쇄/PDF를 써주세요.');ok()};
   i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)})}finally{b.disabled=false;b.textContent='PNG 저장'}};
-$('prt').onclick=()=>{sel.clear();manage=false;render();setTimeout(print,150)};
+$('prt').onclick=()=>{sel.clear();manage=false;render();Promise.all([...document.querySelectorAll('#pw img')].map(i=>i.decode().catch(()=>{}))).then(()=>setTimeout(print,150))};
 addEventListener('resize',render);
 /* ================= ✨ 제미나이 AI 도우미 (미션지 · 안내문 · 학부모 답장) ================= */
 async function gemCall(pr,o={}){const um=(S.G.gm||'').trim(),models=[...new Set([S.G.okModel,um&&!/2\.5/.test(um)?um:'',...GMODELS].filter(Boolean))];
@@ -517,7 +585,13 @@ $('gktest').onclick=async()=>{const k=gclean($('gk2').value||S.G.gk),st=$('gkst'
 $('aib').onclick=()=>{const a=$('ai'),sh=a.style.display==='none';a.style.display=sh?'block':'none';if(sh){aiTab(S.G.aitab||'m');a.scrollIntoView({behavior:'smooth'})}};
 /* ---------- 미션지 ---------- */
 if(!S.MX)S.MX={};if(!S.MH)S.MH=[];
-const MCOL=['#1a8a2a','#1a4ad8','#d81a1a','#7a3ad0','#e07a00'],MICO=['🍀','👣','🎒','⭐','🌈'],MBG=['#fff6e6','#eaf3ff','#ffeef0','#f3ecff','#fff8e0'],MBD=['#f0b040','#3a7af0','#e05a6a','#9a6ae0','#e0b000'];
+const MCOL=['#0e6b1c','#143a9c','#b51717','#6a2fb8','#b85c00'],MBG=['#fff8ee','#eef5ff','#fdeef0','#f5efff','#fff7e6'],MBD=['#efb04a','#3f8ae0','#dd4a55','#9a6ae0','#e0a030'];
+/* 미션 글에 맞는 그림: 연간 계획 제목이 같으면 그 그림, 아니면 낱말로 찾아요 */
+const MR=[[/신발/,'12_1'],[/양말|빨래/,'12_2'],[/전등|스위치|불 ?끄/,'12_3'],[/내일 입|옷.*꺼내/,'12_4'],[/겉옷|장갑|외투|옷.*(입|챙)/,'01_3'],[/장난감|블록/,'01_4'],[/도복|물통|가방.*챙/,'07_2'],[/그릇|싱크대|설거지/,'07_3'],[/봉지|쓰레기|분리수거/,'07_4'],[/제자리|정리|정돈/,'07_1'],[/화장실|세면대|욕실|공간/,'06_3'],[/문 ?(을|살살)|작은 소리|조용/,'06_4'],[/뛰지|사뿐|층간|걷기/,'06_1'],[/물 (한 ?잔|건네|드리)/,'06_2'],
+ [/일찍 (자|일어)|잠자리|수면/,'08_3'],[/스스로 일어|아침에.*일어/,'01_2'],[/심호흡|짜증|화가/,'08_4'],[/한 번만 더|다시 (해|도전)|포기/,'08_2'],[/끝까지 (하|해)|이불/,'08_1'],[/상 차리|수저/,'09_1'],[/차례|양보/,'09_2'],[/응원/,'09_4'],[/먼저 묻|물어보고 쓰|빌리/,'11_3'],[/모르는|질문/,'03_2'],[/횡단보도|길 건널|좌우/,'04_3'],[/화면|스마트폰|휴대폰|TV|게임/,'04_2'],[/안아|포옹|사랑/,'05_2'],[/감사합니다|고맙/,'05_1'],[/자기 전/,'05_4'],[/선생님|관장님|사범님/,'05_3'],[/친구.*인사/,'03_1'],[/인사/,'02_1'],[/드신|식사|밥|편식|골고루/,'02_2'],[/주세요|고운 말|존댓말|부탁/,'02_3'],[/눈을 보|듣기|경청/,'02_4'],[/대답/,'10_1'],[/제가 해|심부름|돕|도와/,'10_2'],[/허리|자세|어깨/,'10_4'],[/태권도|배운/,'10_3'],[/솔직|있는 그대로|거짓/,'11_1'],[/약속|시간/,'11_2'],[/바로 하|숙제|공부|책/,'11_4'],[/이야기|말하기/,'03_3']];
+function mAuto(it){if(!it||!it.title)return'';for(const k in LIFE_YEAR){const i=LIFE_YEAR[k].w.findIndex(w=>w[1]===it.title.trim());if(i>=0)return AP('m'+pad(k)+'_'+(i+1))}
+ for(const t of[it.title,it.desc||''])for(const[r,n]of MR)if(r.test(t))return AP('m'+n);return''}
+const mPic=it=>it&&!it.ni?it.img||mAuto(it):'';
 const MW=()=>weeks(Y,Mo).filter(w=>w[0]).map(w=>w.slice(0,5).filter(Boolean));
 const MS=()=>{const k=key();if(!S.MX[k]){const n=MW().length;S.MX[k]={sel:[...Array(n).keys()].filter(i=>i>0&&i<4),hint:'',it:{}}}return S.MX[k]};
 function mload(){const m=MS(),ws=MW();$('mt-title').textContent=`${Mo}월 미션 넣을 주차 (보통 2~4주차)`;
@@ -526,18 +600,20 @@ function mload(){const m=MS(),ws=MW();$('mt-title').textContent=`${Mo}월 미션
 $('mwk').onchange=e=>{const i=+e.target.dataset.mw,m=MS();if(e.target.checked){if(!m.sel.includes(i))m.sel.push(i)}else m.sel=m.sel.filter(x=>x!==i);m.sel.sort((a,b)=>a-b);save();mload()};
 $('mhint').onchange=()=>{MS().hint=$('mhint').value;save()};
 function medit(){const m=MS(),ws=MW();
- $('medit').innerHTML=m.sel.map((i,n)=>{const it=m.it[i]||{};return `<div class="aibox" style="border-left:5px solid ${MCOL[n%5]}"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><b style="color:${MCOL[n%5]}">${MICO[n%5]} ${Mo}월 ${i+1}주차</b><span style="font-size:12px;color:#555">↔ 위치 바꾸기 ${m.sel.map(j=>`<button data-msw="${i}_${j}" ${j===i?'disabled':''} style="padding:3px 9px;font-size:12px;margin-left:3px;${j===i?'background:#7a3ad0;color:#fff;border-color:#7a3ad0;':''}">${j+1}주차</button>`).join('')}</span></div>
+ $('medit').innerHTML=m.sel.map((i,n)=>{const it=m.it[i]||{};return `<div class="aibox" style="border-left:5px solid ${MCOL[n%5]}"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><b style="color:${MCOL[n%5]}">${Mo}월 ${i+1}주차</b><span style="font-size:12px;color:#555">↔ 위치 바꾸기 ${m.sel.map(j=>`<button data-msw="${i}_${j}" ${j===i?'disabled':''} style="padding:3px 9px;font-size:12px;margin-left:3px;${j===i?'background:#7a3ad0;color:#fff;border-color:#7a3ad0;':''}">${j+1}주차</button>`).join('')}</span></div>
   <div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap"><input data-mi="${i}" data-f="cat" value="${esc(it.cat||'')}" placeholder="분류 예) 배려/생활" style="width:120px"><input data-mi="${i}" data-f="title" value="${esc(it.title||'')}" placeholder="미션 제목" style="flex:1;min-width:180px"></div>
   <textarea data-mi="${i}" data-f="desc" style="height:48px;margin-top:6px" placeholder="미션 설명 (한두 줄)">${esc(it.desc||'')}</textarea>
-  <div style="display:flex;gap:6px;align-items:center;margin-top:4px">${it.img?`<img src="${it.img}" style="height:46px;border-radius:6px">`:''}<label style="font-size:12px">그림 바꾸기 <input type="file" accept="image/*" data-mimg="${i}" style="width:150px"></label>${it.img?`<button data-mrm="${i}">그림 빼기</button>`:''}<button data-mone="${i}">🎨 이 칸 그림만 AI로</button><button data-mcp="${i}">📋 그림 요청문 복사</button></div></div>`}).join('')||'<div class="aibox">위에서 주차를 골라주세요.</div>'}
-$('medit').addEventListener('input',e=>{const t=e.target,i=t.dataset.mi;if(i==null)return;const m=MS();(m.it[i]=m.it[i]||{})[t.dataset.f]=t.value;if(m.ov){delete m.ov['t'+i];delete m.ov['d'+i]}save();mrender()});
-$('medit').addEventListener('change',async e=>{const t=e.target;if(t.dataset.mimg==null||!t.files[0])return;const i=t.dataset.mimg,fr=new FileReader();fr.onload=async()=>{const m=MS();(m.it[i]=m.it[i]||{}).img=await shrink(fr.result,420);save();medit();mrender()};fr.readAsDataURL(t.files[0])});
+  <div style="display:flex;gap:6px;align-items:center;margin-top:6px;flex-wrap:wrap">${mPic(it)?`<img src="${mPic(it)}" style="height:64px;border-radius:6px;border:1px solid #ddd">`:''}<button data-mpk="${i}" class="b">그림 고르기</button><button data-mau="${i}">알아서 맞게</button><button data-mrm="${i}">그림 빼기</button><label style="font-size:12px">내 사진 넣기 <input type="file" accept="image/*" data-mimg="${i}" style="width:150px"></label><button data-mone="${i}">AI로 새로 그리기</button><button data-mcp="${i}">그림 요청문 복사</button></div></div>`}).join('')||'<div class="aibox">위에서 주차를 골라주세요.</div>'}
+$('medit').addEventListener('input',e=>{const t=e.target,i=t.dataset.mi;if(i==null)return;const m=MS();(m.it[i]=m.it[i]||{})[t.dataset.f]=t.value;if(m.ov){delete m.ov['t'+i];delete m.ov['d'+i]}save();mrender();const q=t.closest('.aibox').querySelector('img');if(q){const p=mPic(m.it[i]);if(p&&q.getAttribute('src')!==p)q.src=p}});
+$('medit').addEventListener('change',async e=>{const t=e.target;if(t.dataset.mimg==null||!t.files[0])return;const i=t.dataset.mimg,fr=new FileReader();fr.onload=async()=>{const m=MS();const q=m.it[i]=m.it[i]||{};q.img=await shrink(fr.result,420);delete q.ni;save();medit();mrender()};fr.readAsDataURL(t.files[0])});
 $('medit').addEventListener('click',async e=>{const t=e.target;const m=MS();
- if(t.dataset.mrm!=null){delete (m.it[t.dataset.mrm]||{}).img;save();medit();mrender()}
+ if(t.dataset.mrm!=null){const q=m.it[t.dataset.mrm]=m.it[t.dataset.mrm]||{};delete q.img;q.ni=1;save();medit();mrender()}
+ if(t.dataset.mau!=null){const q=m.it[t.dataset.mau]=m.it[t.dataset.mau]||{};delete q.img;delete q.ni;save();medit();mrender();if(!mPic(q))aimsg('딱 맞는 그림이 없어요. [그림 고르기]에서 골라 주세요')}
+ if(t.dataset.mpk!=null)picker('m',p=>{const q=m.it[t.dataset.mpk]=m.it[t.dataset.mpk]||{};q.img=p;delete q.ni;save();medit();mrender()});
  if(t.dataset.msw!=null){const [a,b]=t.dataset.msw.split('_').map(Number);if(a!==b){const x=m.it[a],y=m.it[b];if(y)m.it[a]=y;else delete m.it[a];if(x)m.it[b]=x;else delete m.it[b];
   if(m.ov){for(const f of ['t','d']){const u=m.ov[f+a],v=m.ov[f+b];if(v!=null)m.ov[f+a]=v;else delete m.ov[f+a];if(u!=null)m.ov[f+b]=u;else delete m.ov[f+b]}}
   save();medit();mrender()}return}
- if(t.dataset.mcp!=null){const tx=mprompt(m.it[t.dataset.mcp]||{});try{await navigator.clipboard.writeText(tx)}catch(e){prompt('복사해서 쓰세요',tx)}t.textContent='복사됨 ✓';setTimeout(()=>t.textContent='📋 그림 요청문 복사',1500)}
+ if(t.dataset.mcp!=null){const tx=mprompt(m.it[t.dataset.mcp]||{});try{await navigator.clipboard.writeText(tx)}catch(e){prompt('복사해서 쓰세요',tx)}t.textContent='복사됨 ✓';setTimeout(()=>t.textContent='그림 요청문 복사',1500)}
  if(t.dataset.mone!=null){t.disabled=true;await mpaint([+t.dataset.mone]);t.disabled=false}});
 $('mgen').onclick=async()=>{const m=MS(),ws=MW();if(!m.sel.length)return alert('주차를 골라주세요');const b=$('mgen');b.disabled=true;aimsg('AI가 미션을 만드는 중…');
  const pr=`너는 "용인대 정도태권도 2관"의 관장을 돕는 도우미야. 초등학생·유치부 아이들이 가정에서 실천하는 "라이프 스킬 정도 인성프로그램" ${Y}년 ${Mo}월 주차별 미션을 만들어줘.
@@ -552,41 +628,71 @@ ${LIFE_YEAR[Mo]?`- 이달의 라이프 스킬은 "${LIFE_YEAR[Mo].ko}(${LIFE_YEA
 ${m.hint?'- 관장님 요청: '+m.hint:''}
 JSON 배열만 출력: [{"week":주차번호,"cat":"배려/생활","title":"...","desc":"..."}]`;
  try{const t=await gemCall(pr,{json:true});let a=JSON.parse(t.replace(/^```json|```$/g,'').trim());if(!Array.isArray(a))a=a.missions||[];
-  m.sel.forEach((i,n)=>{const x=a.find(o=>+o.week===i+1)||a[n];if(!x)return;const old=m.it[i]||{};m.it[i]={cat:x.cat||'',title:x.title||'',desc:x.desc||'',img:old.img};if(m.ov){delete m.ov['t'+i];delete m.ov['d'+i]}S.MH.push(x.title)});
+  m.sel.forEach((i,n)=>{const x=a.find(o=>+o.week===i+1)||a[n];if(!x)return;const old=m.it[i]||{};m.it[i]={cat:x.cat||'',title:x.title||'',desc:x.desc||'',img:keepImg(old)};if(m.ov){delete m.ov['t'+i];delete m.ov['d'+i]}S.MH.push(x.title)});
   S.MH=S.MH.slice(-60);save();medit();mrender();aimsg('완료! 고칠 곳은 아래 칸에서 바로 고치면 돼요.')}catch(e){aimsg('실패: '+e.message)}finally{b.disabled=false}};
+const keepImg=o=>o.img&&!/^art\//.test(o.img)?o.img:undefined;
 const mprompt=it=>`따뜻한 수채화 느낌의 귀여운 아동 일러스트. 흰 태권도 도복에 검은 띠를 맨 한국 어린이(갈색 머리, 큰 눈, 밝은 표정)가 집에서 "${it.title}" 하는 장면: ${it.desc}. 밝고 부드러운 색감, 세로 4:5 구도, 글자·숫자 넣지 말 것.`;
 async function mpaint(list){const m=MS();let ok=0,err='';
  for(const i of list){const it=m.it[i];if(!it||!it.title)continue;aimsg(`${i+1}주차 그림 만드는 중…`);
-  try{it.img=await gemImage(mprompt(it));ok++;save();medit();mrender()}catch(e){err=e.message}}
+  try{it.img=await gemImage(mprompt(it));delete it.ni;ok++;save();medit();mrender()}catch(e){err=e.message}}
  aimsg(ok?`그림 ${ok}개 완료!`:'그림 실패: '+err+' (그림 바꾸기로 직접 넣을 수 있어요)')}
 $('mimg').onclick=async()=>{const b=$('mimg');b.disabled=true;await mpaint(MS().sel);b.disabled=false};
 $('mto').onclick=()=>{const m=MS(),n=N(),cnt=mweeks().length;n.w=n.w||[];for(let i=0;i<cnt;i++){const it=m.it[i];if(m.sel.includes(i)&&it&&it.title)n.w[i]=(it.cat?`[${it.cat}] `:'')+it.title}save();aiTab('n');notice();aimsg('안내문에 미션을 넣었어요')};
-function msheet(ed){const m=MS(),ws=MW(),ov=m.ov||{},fixT=(x,i,n)=>String(x).replace(new RegExp(Mo+'월\\s*\\d+주차'),Mo+'월 '+(i+1)+'주차').replace(/^(🍀|👣|🎒|⭐|🌈)/,MICO[n%5]),fixP=(x,i)=>String(x).replace(/(✍️\s*)\d+주차/,(a,b)=>b+(i+1)+'주차'),ea=k=>ed?` data-ok="${k}" contenteditable="true" spellcheck="false"`:'',L=m.sel.length||1,top=290,bot=168,bh=Math.floor((1123-top-bot)/L)-14;
- const blk=m.sel.map((i,n)=>{const it=m.it[i]||{},c=MCOL[n%5],d=ws[i];
-  return `<div style="position:relative;height:${bh}px;margin:0 22px 14px;display:flex;gap:10px">
-   <div style="width:${Math.round(bh*.6)}px;border-radius:10px;overflow:hidden;background:${MBG[n%5]};display:flex;align-items:center;justify-content:center;font-size:${Math.round(bh*.3)}px;flex:none">${it.img?`<img src="${it.img}" style="width:100%;height:100%;object-fit:cover">`:MICO[n%5]}</div>
+/* 12/31 원래 쓰던 포스터 모양(7~9월 미션지)으로 다시 만듦. 글자 크기는 m.fs(제목 t · 설명 d · 표 h · 응원 칸 p) */
+const STAR='<svg viewBox="0 0 120 120" width="104" height="104" style="position:absolute;left:0;top:0">'+(()=>{let p='';for(let i=0;i<36;i++){const r=i%2?46:57,a=i*Math.PI/18;p+=(i?'L':'M')+(60+Math.cos(a)*r).toFixed(1)+','+(60+Math.sin(a)*r).toFixed(1)}return`<path d="${p}Z" fill="#fffbe6" stroke="#d8342a" stroke-width="2.5"/><path d="${p}Z" fill="none" stroke="#f2b632" stroke-width="1.6" transform="translate(6 6) scale(.9)"/>`})()+'</svg>';
+function msheet(ed,nm){WF='';const m=MS(),ws=MW(),ov=m.ov||{},FS=m.fs||{},L=m.sel.length||1,
+  ea=k=>ed?` data-ok="${k}" contenteditable="true" spellcheck="false"`:'',nl=x=>esc(x).replace(/\n/g,'<br/>'),
+  noi=x=>String(x).replace(/^[\s\u{1F000}-\u{1FAFF}\u2600-\u27BF\uFE0F]+/u,''),
+  fixT=(x,i)=>noi(x).replace(new RegExp(Mo+'월\\s*\\d+주차'),Mo+'월 '+(i+1)+'주차').replace(/주차\s*:/,'주차 미션 주제 :'),
+  fixP=(x,i)=>noi(x).replace(/^\d+주차/,(i+1)+'주차');
+ const top=196,foot=176,gapB=L>3?8:12,bh=Math.floor((1123-top-foot)/L)-gapB,pw=L>4?104:L>3?132:158,rw=L>4?132:150,mw=794-20-32-pw-rw-20;
+ const colT=(x,c,one)=>{const q=x.match(/^(\s*\d+월\s*\d+주차)(\s*미션 주제\s*:?)([\s\S]*)$/);let t=q?q[3]:x;if(!one&&q&&!/\n/.test(t))t=t.replace(/^(\s*\[[^\]]*\])\s*/,'$1\n');
+  return q?`<span style="color:${c}">${esc(q[1])}</span><span style="color:#111">${esc(q[2])}</span><span style="color:${c}">${nl(t)}</span>`:`<span style="color:${c}">${nl(x)}</span>`};
+ const blk=m.sel.map((i,n)=>{const it=m.it[i]||{},c=MCOL[n%5],d=ws[i];if(!d)return'';
+  const T=ov['t'+i]!=null?fixT(ov['t'+i],i):`${Mo}월 ${i+1}주차 미션 주제 : [${it.cat||'분류'}] ${it.title||'미션 제목'}`,D=ov['d'+i]!=null?ov['d'+i]:(it.desc||'미션 설명'),one=L>4;
+  let ft=(L>4?16:L>3?18:21)+(FS.t||0),fd=(L>4?13:L>3?14.5:17)+(FS.d||0);const fh=(L>3?12.5:14)+(FS.h||0),fc=L>3?11:12,cellMin=L>4?24:30,headH=Math.round((d.length>4?2:1)*fh*1.25+6);
+  /* 칸 밖으로 넘치면 설명, 제목 순서로 조금씩 줄여요 */
+  const tl=f=>{const p=T.split('\n');if(p.length>1||one)return rowsAt(p,f*1.04,mw);const q=T.match(/^([^\]]*\])\s*([\s\S]*)$/);return rowsAt(q?[q[1],q[2]]:[T],f*1.04,mw)};
+  const need=()=>tl(ft)*ft*1.25+4+rowsAt(D.split('\n'),fd,mw-30)*fd*1.45+16+fc*1.4+8+headH+cellMin+4;
+  for(let g=0;g<60&&need()>bh;g++){if(fd>11&&(fd>=ft-5||ft<=13))fd-=.5;else if(ft>13)ft-=.5;else break}
+  const pic=mPic(it),fp0=(L>4?12.5:L>3?14:16)+(FS.p||0),fp=FS.p>0?fp0:Math.min(fp0,(rw-27)/wd('아이에게 바라는 점 :')),pl=ov['p'+i]!=null?fixP(ov['p'+i],i):`${i+1}주차\n칭찬 한마디 :`,ql=ov['q'+i]!=null?ov['q'+i]:'아이에게 바라는 점 :',ln='<div style="flex:1;min-height:12px;border-bottom:1.5px solid #9aa9c9"></div>';
+  return `<div style="position:relative;height:${bh}px;margin:0 16px ${gapB}px;display:flex;gap:10px">
+   <div style="width:${pw}px;flex:none;display:flex;align-items:center;justify-content:center">${pic?`<img src="${pic}" style="width:${pw}px;height:${Math.min(bh,Math.round(pw*1.15))}px;object-fit:contain;display:block"/>`:''}</div>
    <div style="flex:1;display:flex;flex-direction:column;min-width:0">
-    <div${ea('t'+i)} style="font-weight:900;font-size:${L>3?17:20}px;line-height:1.25;color:${c};white-space:pre-wrap;min-height:1.25em">${esc(ov['t'+i]!=null?fixT(ov['t'+i],i,n):`${MICO[n%5]} ${Mo}월 ${i+1}주차 : [${it.cat||'분류'}] ${it.title||'미션 제목'}`)}</div>
-    <div style="border:1.5px solid #888;border-radius:12px;margin-top:5px;padding:6px 12px;font-size:${L>3?13:15}px;line-height:1.4;color:#333;white-space:pre-wrap;min-height:1.4em"${ea('d'+i)}>${esc(ov['d'+i]!=null?ov['d'+i]:(it.desc||'미션 설명'))}</div>
-    <div style="font-size:11px;color:#444;margin:5px 4px">평소에 잘 지켜진다면 O로 체크해주세요</div>
-    <div style="display:flex;border:1.5px solid ${c};border-radius:10px;overflow:hidden;margin-top:auto">${d.map((dt,q)=>`<div style="flex:1;min-width:0;${q?`border-left:1px solid ${c};`:''}"><div${ea('h'+i+'_'+q)} style="background:${c};color:#fff;font-weight:700;font-size:12.5px;line-height:1.3;white-space:pre;text-align:center;padding:4px 0;min-height:1.3em">${esc(ov['h'+i+'_'+q]!=null?ov['h'+i+'_'+q]:DN[dt.getDay()]+'요일'+(d.length>4?'\n':' ')+'('+sd(dt)+')')}</div><div${ea('c'+i+'_'+q)} class="c" style="height:${L>3?30:(d.length>4?34:40)}px;display:flex;align-items:center;justify-content:center;font-size:18px;color:#333;white-space:pre">${esc(ov['c'+i+'_'+q]!=null?ov['c'+i+'_'+q]:'[     ]')}</div></div>`).join('')}</div>
+    <div${ea('t'+i)} style="font-weight:900;font-size:${ft}px;line-height:1.25;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;letter-spacing:-.3px;min-height:1.25em">${colT(T,c,one)}</div>
+    <div${ea('d'+i)} style="border:1.4px solid #333;border-radius:14px;margin-top:4px;padding:6px 14px;font-size:${fd}px;line-height:1.45;color:#111;text-align:center;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;min-height:1.4em">${nl(D)}</div>
+    <div style="font-size:${fc}px;line-height:1.4;color:#222;margin:4px 6px">▼ 평소에 잘 지켜진다면 O로 체크해 주세요</div>
+    <div style="display:flex;flex:1;border:1.8px solid ${c};border-radius:12px;overflow:hidden;max-height:${L>3?92:112}px">${d.map((dt,q)=>`<div style="flex:1;min-width:0;display:flex;flex-direction:column;${q?`border-left:1.4px solid ${c};`:''}"><div${ea('h'+i+'_'+q)} style="background:${c};color:#fff;font-weight:700;font-size:${fh}px;line-height:1.25;white-space:pre-wrap;text-align:center;padding:3px 0;min-height:1.25em">${nl(ov['h'+i+'_'+q]!=null?ov['h'+i+'_'+q]:DN[dt.getDay()]+'요일'+(d.length>4?'\n':' ')+'('+sd(dt)+')')}</div><div${ea('c'+i+'_'+q)} class="c" style="flex:1;min-height:${cellMin}px;display:flex;align-items:center;justify-content:center;font-size:19px;color:#222;white-space:pre">${esc(ov['c'+i+'_'+q]!=null?ov['c'+i+'_'+q]:'[     ]')}</div></div>`).join('')}</div>
    </div>
-   <div style="width:150px;flex:none;border:1.5px solid ${MBD[n%5]};background:${MBG[n%5]};border-radius:12px;padding:10px;font-size:15px;line-height:1.6;color:#333">${bh<140?`<div${ea('p'+i)} style="white-space:pre-wrap;min-height:1.4em;font-size:13px;line-height:1.4">${esc(ov['p'+i]!=null?fixP(ov['p'+i],i):`✍️ ${i+1}주차 칭찬 한마디 /\n아이에게 바라는 점 :`)}</div><div style="border-bottom:1.5px solid #3a6ad0;margin-top:${Math.max(14,bh-84)}px"></div>`
-    :(()=>{const fs=L>3?13:15,lh=L>3?1.4:1.5,lab=fs*lh*3,gap=Math.max(12,Math.floor((bh-22-lab)/2)-2);return `<div${ea('p'+i)} style="white-space:pre-wrap;min-height:${lh}em;font-size:${fs}px;line-height:${lh}">${esc(ov['p'+i]!=null?fixP(ov['p'+i],i):`✍️ ${i+1}주차\n칭찬 한마디 :`)}</div><div style="border-bottom:1.5px solid #3a6ad0;margin-top:${gap}px"></div><div${ea('q'+i)} style="white-space:pre-wrap;min-height:${lh}em;font-size:${fs}px;line-height:${lh};margin-top:4px">${esc(ov['q'+i]!=null?ov['q'+i]:'아이에게 바라는 점 :')}</div><div style="border-bottom:1.5px solid #3a6ad0;margin-top:${gap}px"></div>`})()}</div></div>`}).join('');
- return `<div style="width:794px;height:1123px;position:relative;background:#fff;font-family:'Noto Sans KR','Malgun Gothic',sans-serif;border:10px solid #1a2a6a;border-radius:18px;box-sizing:border-box;overflow:hidden">
-  <div style="text-align:center;padding-top:16px;font-size:26px;font-weight:900;color:#111">용인대 정도태권도 2관</div>
-  <div style="text-align:center;font-size:30px;font-weight:900;margin-top:4px">🏆 <span style="color:#1a4ad8;font-size:40px">${Mo}월</span> 라이프 스킬 <span style="color:#1a4ad8">정도</span> 인성프로그램 <span style="color:#1a4ad8">미션</span> 🏆</div>
-  <div${ea('th')} style="margin:10px auto 0;width:${m.theme?690:520}px;border:1.5px solid #3a6ad0;border-radius:24px;text-align:center;padding:7px;font-size:14px;color:#1a3a8a;white-space:pre-wrap">${esc(ov.th!=null?ov.th:(m.theme?`이달의 라이프 스킬 「${m.theme}」 · 도장에서 배운 것을 가정에서도 함께 해주세요!`:'도장에서의 교육이 가정에서도 이어질 수 있도록 함께 해주세요!'))}</div>
-  <div style="margin:10px auto 18px;width:340px;border:1.5px solid #3a6ad0;border-radius:24px;padding:8px 18px;font-size:16px;font-weight:700;color:#1a3a8a">이름 : <span style="display:inline-block;width:220px;border-bottom:1.5px solid #333"></span></div>
-  ${blk}
-  <div style="position:absolute;left:22px;right:22px;bottom:52px;height:120px;border:1.5px solid #f0b040;border-radius:14px;background:#fffaf0;display:flex;align-items:center;gap:14px;padding:0 20px;box-sizing:border-box">
-   <div style="font-size:54px">🏆</div><div style="flex:1"><div style="font-size:21px;font-weight:900;color:#222">꼭 읽어주세요! 인성프로그램 안내</div><div style="font-size:14px;color:#333;line-height:1.6;margin-top:4px">이 미션은 아이의 일상 속 작은 습관을 함께 응원하기 위한 활동입니다.<br>잘했는지 평가하기보다 자연스럽게 실천한 순간을 따뜻하게 칭찬해 주세요.</div></div>
-   <div style="width:96px;height:96px;border-radius:50%;background:#ffef8a;border:3px dashed #e03a2a;color:#e03a2a;font-weight:900;font-size:19px;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.2">스티커<br>지급!</div></div>
-  <div style="position:absolute;left:0;right:0;bottom:0;height:44px;background:#1a2a6a;color:#fff;font-size:16px;font-weight:700;display:flex;align-items:center;justify-content:center">가정에서 가장 잘 보이는 곳에 붙여두시고 매일 아이와 편안하게 이야기 나눠 주세요!</div></div>`}
+   <div style="width:${rw}px;flex:none;border:1.5px solid ${MBD[n%5]};background:${MBG[n%5]};border-radius:14px;padding:9px 11px;box-sizing:border-box;color:#222;display:flex;flex-direction:column"><div${ea('p'+i)} style="white-space:pre-wrap;word-break:keep-all;min-height:1.4em;font-size:${fp}px;line-height:1.4">${nl(pl)}</div>${ln}<div${ea('q'+i)} style="white-space:pre-wrap;word-break:keep-all;min-height:1.4em;font-size:${fp}px;line-height:1.4;margin-top:6px;letter-spacing:-.4px">${nl(ql)}</div>${ln}</div></div>`}).join('');
+ const th=ov.th!=null?ov.th:(m.theme?`이달의 라이프 스킬 「${m.theme}」\n도장에서의 교육이 가정에서도 실천될 수 있도록 함께 해주세요!`:'도장에서의 교육이 가정에서도 실천될 수 있도록 함께 해주세요!'),cup=(h,x)=>`<img src="art/k_cup.webp" style="height:${h}px;${x||''}"/>`;
+ return `<div style="width:794px;height:1123px;position:relative;background:#fff;font-family:'Noto Sans KR','Malgun Gothic',sans-serif;border:10px solid #14246b;border-radius:20px;box-sizing:border-box;overflow:hidden;color:#111">
+  <img src="art/k_boy.webp" style="position:absolute;right:12px;top:8px;height:178px"/>
+  <div style="width:690px;text-align:center;padding-top:12px;font-size:25px;font-weight:900;line-height:1.3">용인대 정도태권도 2관</div>
+  <div style="width:690px;display:flex;align-items:center;justify-content:center;gap:9px;font-size:27px;font-weight:900;line-height:1.2;letter-spacing:-.8px;white-space:nowrap">${cup(48)}<span style="color:#143a9c;font-size:40px">${Mo}월</span><span>라이프 스킬</span><span style="color:#143a9c">정도</span><span>인성프로그램</span><span style="color:#143a9c">미션</span>${cup(40)}</div>
+  <div${ea('th')} style="margin:5px 0 0 70px;width:550px;box-sizing:border-box;border:1.4px solid #444;border-radius:24px;background:#fffaf3;text-align:center;padding:${/\n/.test(th)?4:9}px 12px;font-size:14.5px;line-height:1.35;color:#222;white-space:pre-wrap;word-break:keep-all">${nl(th)}</div>
+  <div style="margin:9px 0 11px 195px;width:300px;font-size:16px;font-weight:700;line-height:24px;height:24px;display:flex;gap:8px;white-space:nowrap">이름 : <span style="flex:1;border-bottom:1.5px solid #333;text-align:center">${esc(nm||'')}</span></div>
+  <div style="position:absolute;left:0;right:0;top:${top-10}px">${blk}</div>
+  <div style="position:absolute;left:14px;right:14px;bottom:48px;height:108px;border:1.5px solid #efb04a;border-radius:14px;background:#fffaf0;box-sizing:border-box;overflow:hidden">
+   ${cup(84,'position:absolute;left:18px;top:11px')}<div style="position:absolute;left:112px;top:13px;width:420px"><div style="font-size:20px;font-weight:900;line-height:1.3">꼭 읽어주세요! 인성프로그램 안내</div><div style="font-size:13.5px;color:#222;line-height:1.55;margin-top:3px;word-break:keep-all">이 미션은 아이의 일상 속 작은 습관을 함께 응원하기 위한 활동입니다.<br/>잘했는지 평가하기보다 자연스럽게 실천한 순간을 따뜻하게 칭찬해 주세요.</div></div>
+   <div style="position:absolute;right:104px;top:1px;width:104px;height:104px">${STAR}<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;color:#d8342a;font-weight:900;font-size:19px;line-height:1.25">스티커<br/>지급!</div></div>
+   <img src="art/k_boy.webp" style="position:absolute;right:10px;top:7px;height:176px"/></div>
+  <div style="position:absolute;left:0;right:0;bottom:0;height:40px;background:#14246b;color:#fff;font-size:16px;font-weight:700;display:flex;align-items:center;justify-content:center">가정에서 가장 잘 보이는 곳에 붙여두시고 매일 아이와 편안하게 이야기 나눠 주세요!</div></div>`}
+/* 출결 PC 라이프 스킬 화면에서 넘어온 미션 · 이름 (같은 브라우저 안에서만 오가요) */
+let NAMES=[];
+function fromLife(){let d;try{d=JSON.parse(localStorage.getItem('plan_from_life')||'null');localStorage.removeItem('plan_from_life')}catch(e){}
+ if(!d||!/^\d{4}-\d{2}$/.test(d.m||'')||Date.now()-d.t>120000)return;$('mo').value=d.m;setMonth(d.m);
+ const m=MS(),nw=MW().length,L=(d.missions||[]).map((x,i)=>[i,x]).filter(([i,x])=>i<nw&&x&&x.title),same=L.every(([i,x])=>(m.it[i]||{}).title===x.title&&m.sel.includes(i))&&m.sel.every(i=>L.some(q=>q[0]===i));
+ if(L.length&&!same&&(!m.sel.some(i=>(m.it[i]||{}).title)||confirm(`${Mo}월 미션지에 다른 글이 들어 있어요.\n출결 PC에 적힌 미션으로 바꿀까요?`))){m.sel=L.map(q=>q[0]);for(const[i,x]of L){const o=m.it[i]||{};m.it[i]={cat:o.title===x.title?o.cat:'',title:x.title,desc:x.desc||'',img:keepImg(o)};if(!m.it[i].cat){const w=(LIFE_YEAR[Mo]||{w:[]}).w.find(w=>w[1]===x.title.trim());m.it[i].cat=w?w[0]:(d.theme||'생활습관')}if(m.ov){delete m.ov['t'+i];delete m.ov['d'+i]}}save()}
+ NAMES=(d.names||[]).filter(Boolean);$('mprn').style.display=NAMES.length?'':'none';$('mprn').textContent=`이름 넣어 인쇄 (${NAMES.length}장)`;mload()}
+$('mprn').onclick=()=>mprint(NAMES);
+/* 미션지 글자 크기 */
+function mfsz(k,d){const m=MS();m.fs=m.fs||{};m.fs[k]=d?Math.max(-6,Math.min(12,(m.fs[k]||0)+d)):0;save();mrender()}
+$('mfz').onclick=e=>{const b=e.target.closest('[data-z]');if(!b)return;const[k,d]=b.dataset.z.split(',');if(k==='0'){MS().fs={};save();mrender()}else mfsz(k,+d)};
 function mrender(){const w=$('mow').clientWidth||794,k=Math.min(1,w/794);$('mpw').style.transform=`scale(${k})`;$('mow').style.height=Math.ceil(1123*k)+'px';$('mpw').innerHTML=msheet(true)}
-const mxhtml=()=>{const d=new DOMParser().parseFromString('<!DOCTYPE html><html><body>'+msheet()+'</body></html>','text/html');return new XMLSerializer().serializeToString(d.body.firstElementChild)};
-function mshot(fmt){const b=$(fmt==='png'?'mpng':'mjpg'),t0=b.textContent;b.disabled=true;b.textContent='만드는 중…';const fin=()=>{b.disabled=false;b.textContent=t0};
- let x;try{x=mxhtml()}catch(e){fin();return alert('사진 만들기에 실패했어요. 인쇄/PDF를 써주세요.')}
+const mxhtml=async()=>{const d=new DOMParser().parseFromString('<!DOCTYPE html><html><body>'+await emb(msheet())+'</body></html>','text/html');return new XMLSerializer().serializeToString(d.body.firstElementChild)};
+async function mshot(fmt){const b=$(fmt==='png'?'mpng':'mjpg'),t0=b.textContent;b.disabled=true;b.textContent='만드는 중…';const fin=()=>{b.disabled=false;b.textContent=t0};
+ let x;try{x=await mxhtml()}catch(e){fin();return alert('사진 만들기에 실패했어요. 인쇄/PDF를 써주세요.')}
  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="1588" height="2246" viewBox="0 0 794 1123"><foreignObject width="794" height="1123">${x}</foreignObject></svg>`;
  const i=new Image();
  i.onload=()=>setTimeout(()=>{try{const c=document.createElement('canvas');c.width=1588;c.height=2246;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,1588,2246);g.drawImage(i,0,0,1588,2246);
@@ -658,7 +764,7 @@ const LIFE_YEAR={
  ['자립/습관','자기 전에 내일 입을 옷 꺼내 두기','추운 아침에 서두르지 않게 전날 밤 옷과 준비물을 미리 꺼내 두기']]}};
 $('myear').onclick=()=>{const m=MS(),P=LIFE_YEAR[Mo];if(!P)return;if(!m.sel.length)return alert('주차를 골라주세요');
  if(m.sel.some(i=>(m.it[i]||{}).title)&&!confirm(`${Mo}월 미션 글을 연간 계획(${P.ko})으로 바꿀까요?\n(넣어 둔 그림은 그대로 둬요)`))return;
- m.sel.forEach((i,n)=>{const x=P.w[n%P.w.length],old=m.it[i]||{};m.it[i]={cat:x[0],title:x[1],desc:x[2],img:old.img};if(m.ov){delete m.ov['t'+i];delete m.ov['d'+i]}});
+ m.sel.forEach((i,n)=>{const x=P.w[n%P.w.length],old=m.it[i]||{};m.it[i]={cat:x[0],title:x[1],desc:x[2],img:keepImg(old)};if(m.ov){delete m.ov['t'+i];delete m.ov['d'+i]}});
  m.theme=P.ko+' ('+P.en+')';save();mload();aimsg(`${Mo}월 라이프 스킬 「${P.ko}」 미션을 넣었어요. 고칠 곳은 아래 칸에서 바로 고치면 돼요.`)};
 $('myrv').onclick=()=>{const w=open('','_blank');if(!w)return alert('팝업이 막혔어요');
  w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>연간 라이프 스킬 계획</title><style>@page{size:A4;margin:12mm}body{font-family:'Noto Sans KR','Malgun Gothic',sans-serif;color:#111;margin:16px}h1{font-size:20px;margin:0 0 4px}p{margin:0 0 10px;color:#444;font-size:13px}table{border-collapse:collapse;width:100%;font-size:12.5px}th,td{border:1px solid #1a2a6a;padding:5px 7px;vertical-align:top;text-align:left}th{background:#e9efff;color:#1a2a6a}td.m{white-space:nowrap;font-weight:900;color:#1a2a6a}small{color:#555}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}</style></head><body><h1>용인대 정도태권도 2관 · 연간 라이프 스킬 계획</h1><p>한 달에 덕목 하나. 도장에서 이야기하고, 집에서는 매일 자연스럽게 하는 행동을 칭찬해 주세요. 숙제가 아니고, 돈 드는 것도 없어요.</p><table><tr><th>달</th><th>시기</th><th>라이프 스킬</th><th>주차별 가정 미션</th></tr>${Object.keys(LIFE_YEAR).map(k=>{const P=LIFE_YEAR[k];return `<tr><td class="m">${k}월</td><td><small>${P.when}</small></td><td><b>${P.ko}</b> <small>${P.en}</small><br><small>${P.say}</small></td><td>${P.w.map((x,i)=>`${i+1}. ${x[1]} <small>[${x[0]}]</small>`).join('<br>')}</td></tr>`}).join('')}</table></body></html>`);w.document.close()};
@@ -668,7 +774,9 @@ $('mpw').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.closest('[d
 $('mpw').addEventListener('paste',e=>{if(!e.target.closest('[data-ok]'))return;e.preventDefault();document.execCommand('insertText',false,(e.clipboardData.getData('text/plain')||'').replace(/\r?\n/g,' '))});
 $('mpk').value=S.PK||'';$('mpk').onchange=()=>{S.PK=$('mpk').value.trim();save()};
 $('mrst').onclick=()=>{if(!confirm('표 안에서 직접 고친 글자를 모두 원래대로 되돌릴까요?'))return;MS().ov={};save();mrender()};
-$('mprt').onclick=()=>{const w=open('','_blank');if(!w)return alert('팝업이 막혔어요');w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${Mo}월 미션지</title><style>@page{size:A4;margin:0}html,body{margin:0;padding:0;width:210mm;height:296mm;overflow:hidden}.pg{width:794px;height:1118px;overflow:hidden;page-break-after:avoid;break-after:avoid}.pg>div{transform:scale(.995);transform-origin:0 0}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}</style></head><body><div class="pg">${msheet()}</div></body></html>`);w.document.close();setTimeout(()=>w.print(),500)};
+async function mprint(names){const w=open('','_blank');if(!w)return alert('팝업이 막혔어요');const H=(await Promise.all(names.map(n=>emb(msheet(false,n))))).map(h=>`<div class="pg">${h}</div>`).join('');
+ w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${Mo}월 미션지</title><style>@page{size:A4;margin:0}html,body{margin:0;padding:0;width:210mm}.pg{width:794px;height:1118px;overflow:hidden;break-after:page}.pg:last-child{break-after:avoid}.pg>div{transform:scale(.995);transform-origin:0 0}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}</style></head><body>${H}</body></html>`);w.document.close();setTimeout(()=>w.print(),600)}
+$('mprt').onclick=()=>mprint(['']);
 addEventListener('resize',()=>{if($('ai').style.display!=='none')mrender()});
 /* ---------- 학부모 답장 ---------- */
 async function reply(again){const t=$('rin').value.trim();if(!t)return alert('학부모님 메시지를 붙여넣어 주세요');const b=$('rgen');b.disabled=true;$('ragain').disabled=true;aimsg('답장 쓰는 중…');
@@ -688,6 +796,7 @@ $('rgen').onclick=()=>reply(false);$('ragain').onclick=()=>reply(true);
 $('rcp').onclick=async()=>{const t=$('rout').value;try{await navigator.clipboard.writeText(t)}catch(e){$('rout').select();document.execCommand('copy')}$('rcp').textContent='복사됨 ✓';setTimeout(()=>$('rcp').textContent='복사하기',1500)};
 
 const t=new Date();if(t.getDate()>=25)t.setMonth(t.getMonth()+1,1);$('mo').value=t.getFullYear()+'-'+pad(t.getMonth()+1);setMonth($('mo').value);
+if(/mission/.test(location.hash)){$('ai').style.display='block';aiTab('m');fromLife();setTimeout(()=>{mrender();$('mow').scrollIntoView()},60)}
 loadFont(S.ft).catch(()=>{});if(S.fb!==S.ft)loadFont(S.fb).catch(()=>{});
 </script><script src="https://yujongho0714.github.io/allinone/back-guard.js" defer></script>
 </body></html>
