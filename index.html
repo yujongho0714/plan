@@ -177,7 +177,7 @@ const PCSS=`.P{width:794px;height:1123px;position:relative;background:var(--bg);
 .tb{position:absolute;left:0;top:24px;width:180px;height:82px;box-sizing:border-box;background:var(--tbg);border:5px solid var(--tbd);outline:2px solid var(--tol);border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:var(--tf);font-weight:800;font-size:17px;line-height:1.4;color:var(--tt)}
 .tb .m{font-size:21px}
 .G{position:absolute;left:8px;width:778px;display:grid;grid-template-columns:repeat(6,1fr);border-left:1.5px solid var(--tbd)}
-.H{height:27px;line-height:27px;text-align:center;font-weight:800;font-size:18px;border-top:1.5px solid var(--tbd);border-right:1.5px solid var(--tbd);border-bottom:1.5px solid var(--tbd);background:var(--hb);color:#111;font-family:var(--tf)}
+.H{height:28px;line-height:28px;text-align:center;font-weight:800;font-size:18px;border-top:1.5px solid var(--tbd);border-right:1.5px solid var(--tbd);border-bottom:1.5px solid var(--tbd);background:var(--hb);color:#111;font-family:var(--tf)}
 .C{position:relative;border-right:1.5px solid var(--tbd);border-bottom:1.5px solid var(--tbd);box-sizing:border-box;overflow:hidden;background:#fff}
 .d{position:absolute;top:0;left:0;right:0;height:22px;line-height:22px;text-align:center;font-weight:700;font-size:15px;color:#111;background:var(--db);border-bottom:1.5px solid var(--tbd)}.d.red{color:#d62828}
 .x{position:absolute;left:2px;right:2px;top:23px;bottom:1px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
@@ -271,7 +271,7 @@ function poster(ex){const rows=weeks(Y,Mo),n=rows.length,top=175,bot=1030,rh=(bo
   sign=bs?`<div class="tt"><i class="s1"></i><i class="s2"></i><div class="tb"><div>용인대 정도 태권도</div><div class="m">${Mo}월 수련 계획표</div></div></div>`:`<div class="sg"><img src="art/s_${tn}.webp"/><div><small>용인대 정도 태권도</small><b>${Mo}월 수련 계획표</b></div></div>`,
   foot=bs?`<img class="ft" src="${A.foot}"/>`:`<img class="fb" src="art/f_${tn}.webp"/><div class="fs"><img src="art/b_${tn}.webp"/><div><b>용인대 정도 태권도 2관</b><span>010-8334-5800</span></div></div>`;
  let h=`<div class="P" style='${vars}'>${timeBox()}${sign}${art}`;
- h+='<div class="G" style="top:145px">'+DN.slice(1).map((d,i)=>`<div class="H">${d}</div>`).join('')+'</div>';
+ h+='<div class="G" style="top:144px">'+DN.slice(1).map((d,i)=>`<div class="H">${d}</div>`).join('')+'</div>';
  rows.forEach((wk,r)=>{h+=`<div class="G" style="top:${top+r*rh}px;height:${rh}px">`;
   for(const dt of wk){if(!dt){h+='<div class="C"><div class="d"></div></div>';continue}const k=ik(dt),c=cs[k]||{},hol=c.hol,l=hol?[hol]:(c.l||[]);
    const pic=picOf(c),{f:fs,ih,lh}=lay(c,l,rh,cw,pic),col=hol?'#d62828':(c.c||'#111');
